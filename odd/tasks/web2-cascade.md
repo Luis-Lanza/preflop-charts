@@ -151,7 +151,7 @@ tests plus the Node probe green.
 | ID | Spec | Route | Status |
 | --- | --- | --- | --- |
 | T1 | S1-S7 | writer: indexer + charts.json nav, web2 pages/styles/scripts, tests, README | done — RED on v3 tree/build → green: 55 tests OK, node probe PASS, detector 0 findings |
-| T2 | S1-S7 | verify: tests, build, detector, browser 390/486/768/1440, independent verifier | in progress — parent browser checks done (L3); independent verifier running |
+| T2 | S1-S7 | verify: tests, build, detector, browser 390/486/768/1440, independent verifier | done — verifier: S1-S7 all pass, no defects; extra durable probes added (56 tests OK) |
 
 ## Log
 
@@ -189,3 +189,15 @@ six visible seat buttons below 560 px (verified in chromium at 390), desktop sta
 one row; hint line "Keys: 1-6 seat · [ ] situation · t two players before you"
 shown; footer "GTO Wizard charts · 6-max 100bb" + v1 link. Suite 55 tests OK, node
 probe PASS, detector 0 findings.
+
+L4. Independent verifier: S1-S7 all PASS, no defects (its own SSR 41/41, data
+276/276 and JS DOM-stub 53/53 probes passed; pending deep-link repair, seat
+mismatch/malformed hashes, lowercase seat fallback, `t` when triples, modifier/
+input/dialog ignoring, pending-pair swipe, zoom reset, retry, dialog jump).
+Durable probes from it were added: `tests/test_nav_cascade_extra.py` (committed
+`charts.json` nav equals the indexer's `build_nav(spots)`) and a section 9 block
+in `tests/nav_cascade_behavior.mjs` (hash fallbacks, pending deep-link repairs,
+`t`/`T`, swipe on pending-pair). Full suite 56 tests OK; node probe PASS. One
+verifier-environment note only (scratch `pnpm build` followed a symlinked
+`web2/node_modules/.astro` cache into ignored workspace files; no tracked file
+changed).

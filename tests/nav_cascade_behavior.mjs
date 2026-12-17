@@ -920,4 +920,31 @@ assert.equal($('spot-empty').hidden, true);
 click($('close-dialog'));
 assert.equal($('all-spots').open, false);
 
+// 9. Edge cases: legacy/default hashes, pending repairs, case-sensitive keys, swipe on pending pair.
+boot('#open/UTG');
+assertSpot('UTG', 'open/UTG');
+for (const bad of ['#BTN/open/UTG', '#BTN/', '#btn/5bet/BTN/CO', '#nope']) {
+  boot(bad);
+  assertSpot('UTG', 'open/UTG');
+}
+boot('#BB/5bet/BB/CO');
+assertSpot('BB', 'bb-defend/BB/CO');
+assert.equal(pressed(chipByText(situationRow(), 'Rival opens')), true);
+assert.equal(chipByText(situationRow(), 'Rival 4-bets').disabled, true);
+boot('#5bet/BB/CO');
+assertSpot('BB', 'bb-defend/BB/CO');
+boot('#SB/6bet/SB/BB');
+assertSpot('SB', '4bet/SB/BB');
+boot('#BB/squeeze/BB/CO/BTN');
+key('t');
+assertSpot('BB', 'bb-defend/BB/CO');
+assert.equal(row('Opener'), undefined);
+boot('#BTN/3bet/BTN/CO');
+key('T');
+assertSpot('BTN', '3bet/BTN/CO');
+boot('#SB/4bet/SB/BB');
+swipe(300, 140);
+swipe(140, 300);
+assertSpot('SB', '4bet/SB/BB'); // pending 6-bet never reached
+
 console.log('nav_cascade_behavior: PASS');
