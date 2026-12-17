@@ -3038,5 +3038,912 @@
       "height": 1085,
       "status": "ready"
     }
-  ]
+  ],
+  "nav": {
+    "UTG": {
+      "solo": {
+        "id": "open/UTG",
+        "label": "Open raise",
+        "sub": "Open raise · 2.5bb",
+        "status": "ready"
+      },
+      "pairs": [
+        {
+          "rival": "HJ",
+          "label": "HJ",
+          "side": "after",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "4bet/UTG/HJ",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 21bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/UTG/HJ",
+              "label": "Rival 5-bets",
+              "sub": "6-bet jam · all-in",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "CO",
+          "label": "CO",
+          "side": "after",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "4bet/UTG/CO",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 21bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/UTG/CO",
+              "label": "Rival 5-bets",
+              "sub": "6-bet jam · all-in",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "BTN",
+          "label": "BTN",
+          "side": "after",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "4bet/UTG/BTN",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 21bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/UTG/BTN",
+              "label": "Rival 5-bets",
+              "sub": "6-bet jam · all-in",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "SB",
+          "label": "SB",
+          "side": "after",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "4bet/UTG/SB",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 23bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/UTG/SB",
+              "label": "Rival 5-bets",
+              "sub": "6-bet jam · all-in",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "BB",
+          "label": "BB",
+          "side": "after",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "4bet/UTG/BB",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 25bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/UTG/BB",
+              "label": "Rival 5-bets",
+              "sub": "6-bet jam · all-in",
+              "status": "ready"
+            }
+          ]
+        }
+      ],
+      "triples": []
+    },
+    "HJ": {
+      "solo": {
+        "id": "open/HJ",
+        "label": "Open raise",
+        "sub": "Open raise · 2.5bb",
+        "status": "ready"
+      },
+      "pairs": [
+        {
+          "rival": "UTG",
+          "label": "UTG",
+          "side": "before",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "3bet/HJ/UTG",
+              "label": "Rival opens",
+              "sub": "3-bet · 7.5bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/HJ/UTG",
+              "label": "Rival 4-bets",
+              "sub": "5-bet · 40bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "CO",
+          "label": "CO",
+          "side": "after",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "4bet/HJ/CO",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 21bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/HJ/CO",
+              "label": "Rival 5-bets",
+              "sub": "6-bet jam · all-in",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "BTN",
+          "label": "BTN",
+          "side": "after",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "4bet/HJ/BTN",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 21bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/HJ/BTN",
+              "label": "Rival 5-bets",
+              "sub": "6-bet jam · all-in",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "SB",
+          "label": "SB",
+          "side": "after",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "4bet/HJ/SB",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 23bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/HJ/SB",
+              "label": "Rival 5-bets",
+              "sub": "6-bet jam · all-in",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "BB",
+          "label": "BB",
+          "side": "after",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "4bet/HJ/BB",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 25bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/HJ/BB",
+              "label": "Rival 5-bets",
+              "sub": "6-bet jam · all-in",
+              "status": "ready"
+            }
+          ]
+        }
+      ],
+      "triples": []
+    },
+    "CO": {
+      "solo": {
+        "id": "open/CO",
+        "label": "Open raise",
+        "sub": "Open raise · 2.5bb",
+        "status": "ready"
+      },
+      "pairs": [
+        {
+          "rival": "UTG",
+          "label": "UTG",
+          "side": "before",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "3bet/CO/UTG",
+              "label": "Rival opens",
+              "sub": "3-bet · 7.5bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/CO/UTG",
+              "label": "Rival 4-bets",
+              "sub": "5-bet · 43bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "HJ",
+          "label": "HJ",
+          "side": "before",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "3bet/CO/HJ",
+              "label": "Rival opens",
+              "sub": "3-bet · 7.5bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/CO/HJ",
+              "label": "Rival 4-bets",
+              "sub": "5-bet · 43bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "BTN",
+          "label": "BTN",
+          "side": "after",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "4bet/CO/BTN",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 21bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/CO/BTN",
+              "label": "Rival 5-bets",
+              "sub": "6-bet jam · all-in",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "SB",
+          "label": "SB",
+          "side": "after",
+          "sub": "1 chart · 1 pending",
+          "situations": [
+            {
+              "id": "4bet/CO/SB",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 23bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/CO/SB",
+              "label": "Rival 5-bets",
+              "sub": "Pending screenshot",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "rival": "BB",
+          "label": "BB",
+          "side": "after",
+          "sub": "1 chart · 1 pending",
+          "situations": [
+            {
+              "id": "4bet/CO/BB",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 25bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/CO/BB",
+              "label": "Rival 5-bets",
+              "sub": "Pending screenshot",
+              "status": "pending"
+            }
+          ]
+        }
+      ],
+      "triples": [
+        {
+          "opener": "UTG",
+          "third": "HJ",
+          "situations": [
+            {
+              "id": "squeeze/CO/UTG/HJ",
+              "label": "Squeeze",
+              "sub": "Squeeze · 10.5bb",
+              "status": "ready"
+            }
+          ]
+        }
+      ]
+    },
+    "BTN": {
+      "solo": {
+        "id": "open/BTN",
+        "label": "Open raise",
+        "sub": "Open raise · 2.5bb",
+        "status": "ready"
+      },
+      "pairs": [
+        {
+          "rival": "UTG",
+          "label": "UTG",
+          "side": "before",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "3bet/BTN/UTG",
+              "label": "Rival opens",
+              "sub": "3-bet · 7.5bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/BTN/UTG",
+              "label": "Rival 4-bets",
+              "sub": "5-bet · 46bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "HJ",
+          "label": "HJ",
+          "side": "before",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "3bet/BTN/HJ",
+              "label": "Rival opens",
+              "sub": "3-bet · 7.5bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/BTN/HJ",
+              "label": "Rival 4-bets",
+              "sub": "5-bet · 46bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "CO",
+          "label": "CO",
+          "side": "before",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "3bet/BTN/CO",
+              "label": "Rival opens",
+              "sub": "3-bet · 7.5bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/BTN/CO",
+              "label": "Rival 4-bets",
+              "sub": "5-bet · 46bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "SB",
+          "label": "SB",
+          "side": "after",
+          "sub": "1 chart · 1 pending",
+          "situations": [
+            {
+              "id": "4bet/BTN/SB",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 23bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/BTN/SB",
+              "label": "Rival 5-bets",
+              "sub": "Pending screenshot",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "rival": "BB",
+          "label": "BB",
+          "side": "after",
+          "sub": "1 chart · 1 pending",
+          "situations": [
+            {
+              "id": "4bet/BTN/BB",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 25bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/BTN/BB",
+              "label": "Rival 5-bets",
+              "sub": "Pending screenshot",
+              "status": "pending"
+            }
+          ]
+        }
+      ],
+      "triples": [
+        {
+          "opener": "UTG",
+          "third": "HJ",
+          "situations": [
+            {
+              "id": "squeeze/BTN/UTG/HJ",
+              "label": "Squeeze",
+              "sub": "Squeeze · 10.5bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "UTG",
+          "third": "CO",
+          "situations": [
+            {
+              "id": "squeeze/BTN/UTG/CO",
+              "label": "Squeeze",
+              "sub": "Squeeze · 10.5bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "HJ",
+          "third": "CO",
+          "situations": [
+            {
+              "id": "squeeze/BTN/HJ/CO",
+              "label": "Squeeze",
+              "sub": "Squeeze · 10.5bb",
+              "status": "ready"
+            }
+          ]
+        }
+      ]
+    },
+    "SB": {
+      "solo": {
+        "id": "open/SB",
+        "label": "Open raise",
+        "sub": "Open raise · 3.5bb",
+        "status": "ready"
+      },
+      "pairs": [
+        {
+          "rival": "UTG",
+          "label": "UTG",
+          "side": "before",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "3bet/SB/UTG",
+              "label": "Rival opens",
+              "sub": "3-bet · 10bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/SB/UTG",
+              "label": "Rival 4-bets",
+              "sub": "5-bet · 48.5bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "HJ",
+          "label": "HJ",
+          "side": "before",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "3bet/SB/HJ",
+              "label": "Rival opens",
+              "sub": "3-bet · 10bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/SB/HJ",
+              "label": "Rival 4-bets",
+              "sub": "5-bet · 48.5bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "CO",
+          "label": "CO",
+          "side": "before",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "3bet/SB/CO",
+              "label": "Rival opens",
+              "sub": "3-bet · 10bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/SB/CO",
+              "label": "Rival 4-bets",
+              "sub": "5-bet · 48.5bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "BTN",
+          "label": "BTN",
+          "side": "before",
+          "sub": "1 chart · 1 pending",
+          "situations": [
+            {
+              "id": "3bet/SB/BTN",
+              "label": "Rival opens",
+              "sub": "3-bet · 10bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/SB/BTN",
+              "label": "Rival 4-bets",
+              "sub": "Pending screenshot",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "rival": "BB",
+          "label": "BB",
+          "side": "after",
+          "sub": "1 chart · 1 pending",
+          "situations": [
+            {
+              "id": "4bet/SB/BB",
+              "label": "Rival 3-bets",
+              "sub": "4-bet · 25bb",
+              "status": "ready"
+            },
+            {
+              "id": "6bet/SB/BB",
+              "label": "Rival 5-bets",
+              "sub": "Pending screenshot",
+              "status": "pending"
+            }
+          ]
+        }
+      ],
+      "triples": [
+        {
+          "opener": "UTG",
+          "third": "HJ",
+          "situations": [
+            {
+              "id": "squeeze/SB/UTG/HJ",
+              "label": "Squeeze",
+              "sub": "Squeeze · 13bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "UTG",
+          "third": "CO",
+          "situations": [
+            {
+              "id": "squeeze/SB/UTG/CO",
+              "label": "Squeeze",
+              "sub": "Squeeze · 13bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "UTG",
+          "third": "BTN",
+          "situations": [
+            {
+              "id": "squeeze/SB/UTG/BTN",
+              "label": "Squeeze",
+              "sub": "Squeeze · 13bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "HJ",
+          "third": "CO",
+          "situations": [
+            {
+              "id": "squeeze/SB/HJ/CO",
+              "label": "Squeeze",
+              "sub": "Squeeze · 13bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "HJ",
+          "third": "BTN",
+          "situations": [
+            {
+              "id": "squeeze/SB/HJ/BTN",
+              "label": "Squeeze",
+              "sub": "Squeeze · 13bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "CO",
+          "third": "BTN",
+          "situations": [
+            {
+              "id": "squeeze/SB/CO/BTN",
+              "label": "Squeeze",
+              "sub": "Squeeze · 13bb",
+              "status": "ready"
+            }
+          ]
+        }
+      ]
+    },
+    "BB": {
+      "solo": null,
+      "pairs": [
+        {
+          "rival": "UTG",
+          "label": "UTG",
+          "side": "before",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "bb-defend/BB/UTG",
+              "label": "Rival opens",
+              "sub": "3-bet · 11bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/BB/UTG",
+              "label": "Rival 4-bets",
+              "sub": "5-bet · 53.5bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "HJ",
+          "label": "HJ",
+          "side": "before",
+          "sub": "2 charts",
+          "situations": [
+            {
+              "id": "bb-defend/BB/HJ",
+              "label": "Rival opens",
+              "sub": "3-bet · 11bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/BB/HJ",
+              "label": "Rival 4-bets",
+              "sub": "5-bet · 53.5bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "rival": "CO",
+          "label": "CO",
+          "side": "before",
+          "sub": "1 chart · 1 pending",
+          "situations": [
+            {
+              "id": "bb-defend/BB/CO",
+              "label": "Rival opens",
+              "sub": "3-bet · 11bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/BB/CO",
+              "label": "Rival 4-bets",
+              "sub": "Pending screenshot",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "rival": "BTN",
+          "label": "BTN",
+          "side": "before",
+          "sub": "1 chart · 1 pending",
+          "situations": [
+            {
+              "id": "bb-defend/BB/BTN",
+              "label": "Rival opens",
+              "sub": "3-bet · 11bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/BB/BTN",
+              "label": "Rival 4-bets",
+              "sub": "Pending screenshot",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "rival": "SB",
+          "label": "SB",
+          "side": "before",
+          "sub": "1 chart · 1 pending",
+          "situations": [
+            {
+              "id": "bb-defend/BB/SB",
+              "label": "Rival opens",
+              "sub": "3-bet · 11bb",
+              "status": "ready"
+            },
+            {
+              "id": "5bet/BB/SB",
+              "label": "Rival 4-bets",
+              "sub": "Pending screenshot",
+              "status": "pending"
+            }
+          ]
+        }
+      ],
+      "triples": [
+        {
+          "opener": "UTG",
+          "third": "HJ",
+          "situations": [
+            {
+              "id": "squeeze/BB/UTG/HJ",
+              "label": "Squeeze",
+              "sub": "Squeeze · 14bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "UTG",
+          "third": "CO",
+          "situations": [
+            {
+              "id": "squeeze/BB/UTG/CO",
+              "label": "Squeeze",
+              "sub": "Squeeze · 14bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "UTG",
+          "third": "BTN",
+          "situations": [
+            {
+              "id": "squeeze/BB/UTG/BTN",
+              "label": "Squeeze",
+              "sub": "Squeeze · 14bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "UTG",
+          "third": "SB",
+          "situations": [
+            {
+              "id": "squeeze/BB/UTG/SB",
+              "label": "Squeeze",
+              "sub": "Squeeze · 14bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "HJ",
+          "third": "CO",
+          "situations": [
+            {
+              "id": "squeeze/BB/HJ/CO",
+              "label": "Squeeze",
+              "sub": "Squeeze · 14bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "HJ",
+          "third": "BTN",
+          "situations": [
+            {
+              "id": "squeeze/BB/HJ/BTN",
+              "label": "Squeeze",
+              "sub": "Squeeze · 14bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "HJ",
+          "third": "SB",
+          "situations": [
+            {
+              "id": "squeeze/BB/HJ/SB",
+              "label": "Squeeze",
+              "sub": "Squeeze · 14bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "CO",
+          "third": "BTN",
+          "situations": [
+            {
+              "id": "squeeze/BB/CO/BTN",
+              "label": "Squeeze",
+              "sub": "Squeeze · 14bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "CO",
+          "third": "SB",
+          "situations": [
+            {
+              "id": "squeeze/BB/CO/SB",
+              "label": "Squeeze",
+              "sub": "Squeeze · 14bb",
+              "status": "ready"
+            }
+          ]
+        },
+        {
+          "opener": "BTN",
+          "third": "SB",
+          "situations": [
+            {
+              "id": "squeeze/BB/BTN/SB",
+              "label": "Squeeze",
+              "sub": "Squeeze · 14bb",
+              "status": "ready"
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

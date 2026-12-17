@@ -11,33 +11,22 @@
 
   const families = Array.isArray(payload.families) ? payload.families : [];
   const spots = Array.isArray(payload.spots) ? payload.spots : [];
-  const familyById = new Map(families.map((family) => [family.id, family]));
-  const readyById = new Map(
-    spots.filter((spot) => spot.status === 'ready').map((spot) => [spot.id, spot])
-  );
-  const SEAT_ORDER = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
-  const SQUEEZE_HEROES = ['CO', 'BTN', 'SB', 'BB'];
-  const ZOOM_ORDER = ['fit', '2', '3'];
-  const DOT = ' \u00b7 ';
-  if (!spots.length) return;
+  const navTree = payload.nav;
+  if (!navTree || !spots.length) return;
 
-  const readyByGroup = new Map();
-  spots.forEach((spot) => {
-    if (spot.status !== 'ready') return;
-    const key = `${spot.family}|${spot.hero}`;
-    if (!readyByGroup.has(key)) readyByGroup.set(key, []);
-    readyByGroup.get(key).push(spot);
-  });
+  const familyById = new Map(families.map((family) => [family.id, family]));
+  const byId = new Map(spots.map((entry) => [entry.id, entry]));
+  const readyById = new Map(
+    spots.filter((entry) => entry.status === 'ready').map((entry) => [entry.id, entry])
+  );
+  const SEATS = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
+  const ZOOM_ORDER = ['fit', '2', '3'];
+  const DEFAULT_SEAT = 'UTG';
+  const DEFAULT_SPOT = 'open/UTG';
 
   const els = {
-    startScreen: document.getElementById('start-screen'),
-    storyScreen: document.getElementById('story-screen'),
-    chartScreen: document.getElementById('chart-screen'),
-    seatChooser: document.getElementById('seat-chooser'),
-    startTitle: document.getElementById('start-title'),
-    storyTitle: document.getElementById('story-title'),
-    storyChapters: document.getElementById('story-chapters'),
-    breadcrumb: document.getElementById('breadcrumb'),
+    positions: Array.from(document.querySelectorAll('.pos')),
+    nav: document.getElementById('cascade'),
     spotTitle: document.getElementById('spot-title'),
     history: document.getElementById('history'),
     decisionValue: document.getElementById('decision-value'),
@@ -50,11 +39,6 @@
     zoomFit: document.getElementById('zoom-fit'),
     zoomLevel: document.getElementById('zoom-level'),
     legend: document.getElementById('legend'),
-    pager: document.getElementById('pager'),
-    prevBtn: document.getElementById('prev-btn'),
-    nextBtn: document.getElementById('next-btn'),
-    counter: document.getElementById('counter'),
-    nextCards: document.getElementById('next-cards'),
     openAllBtn: document.getElementById('open-all'),
     dialog: document.getElementById('all-spots'),
     closeDialogBtn: document.getElementById('close-dialog'),
@@ -65,400 +49,325 @@
   };
 
   if (
-    !els.startScreen ||
-    !els.storyScreen ||
-    !els.chartScreen ||
-    !els.seatChooser ||
-    !els.storyChapters ||
-    !els.breadcrumb ||
+    !els.nav ||
     !els.spotTitle ||
+    !els.history ||
     !els.viewport ||
     !els.chartImg ||
-    !els.nextCards
+    !els.chartError ||
+    !els.zoomOut ||
+    !els.zoomIn ||
+    !els.zoomFit ||
+    !els.zoomLevel ||
+    !els.legend
   ) {
     return;
   }
 
   const state = {
-    routeKey: null,
-    screen: 'start',
-    seat: null,
-    spotId: null,
+    hero: DEFAULT_SEAT,
+    rival: null,
+    third: null,
+    twoWay: false,
+    spot: DEFAULT_SPOT,
     zoom: 'fit',
     retrying: false,
   };
   let currentSpot = null;
-  const squeezeSelections = new Map();
+  let lastRenderedSpotId = null;
+  let lastAnnouncedSpotId = null;
 
-  const sameRivals = (a, b) =>
-    a.length === b.length && a.every((seat, index) => seat === b[index]);
+  const tree = () => navTree[state.hero] || { solo: null, pairs: [], triples: [] };
 
-  const childrenOf = (spot) => {
-    if (spot.family === 'open') {
-      return spots.filter(
-        (entry) => entry.family === '4bet' && entry.hero === spot.hero
+  function spot(id) {
+    return byId.get(id) || null;
+  }
+
+  function situations() {
+    const nav = tree();
+    if (state.twoWay) {
+      const triple = nav.triples.find(
+        (candidate) => candidate.opener === state.rival && candidate.third === state.third
       );
+      return triple ? triple.situations : [];
     }
-    if (spot.family === '4bet') {
-      return spots.filter(
-        (entry) =>
-          entry.family === '6bet' &&
-          entry.hero === spot.hero &&
-          sameRivals(entry.rivals, spot.rivals)
-      );
-    }
-    if (spot.family === '3bet' || spot.family === 'bb-defend') {
-      return spots.filter(
-        (entry) =>
-          entry.family === '5bet' &&
-          entry.hero === spot.hero &&
-          sameRivals(entry.rivals, spot.rivals)
-      );
-    }
-    return [];
-  };
+    if (state.rival === null) return nav.solo ? [nav.solo] : [];
+    const pair = nav.pairs.find((candidate) => candidate.rival === state.rival);
+    return pair ? pair.situations : [];
+  }
 
-  const encodeId = (id) =>
-    '#' +
-    id
-      .split('/')
-      .map((part) => encodeURIComponent(part))
-      .join('/');
+  function normalise() {
+    const nav = tree();
+    if (state.twoWay && !nav.triples.length) state.twoWay = false;
 
-  const storyHash = (seat) => '#story/' + encodeURIComponent(seat);
-
-  const decodeHash = () => {
-    const raw = location.hash.replace(/^#/, '');
-    if (!raw) return null;
-    try {
-      return raw
-        .split('/')
-        .map((part) => decodeURIComponent(part))
-        .join('/');
-    } catch {
-      return raw;
-    }
-  };
-
-  const parseRoute = (hash) => {
-    if (!hash || hash === 'start') return { screen: 'start' };
-    if (hash.indexOf('story/') === 0) {
-      const parts = hash.split('/');
-      if (parts.length === 2 && SEAT_ORDER.includes(parts[1])) {
-        return { screen: 'story', seat: parts[1] };
+    if (state.twoWay) {
+      const openers = [...new Set(nav.triples.map((triple) => triple.opener))];
+      if (!openers.includes(state.rival)) state.rival = openers[0] || null;
+      const thirds = nav.triples
+        .filter((triple) => triple.opener === state.rival)
+        .map((triple) => triple.third);
+      if (!thirds.includes(state.third)) state.third = thirds[0] || null;
+    } else {
+      if (state.rival !== null && !nav.pairs.some((pair) => pair.rival === state.rival)) {
+        state.rival = null;
       }
-      return null;
+      if (state.rival === null && !nav.solo && nav.pairs.length) {
+        state.rival = nav.pairs[0].rival;
+      }
     }
-    if (readyById.has(hash)) return { screen: 'chart', id: hash };
-    return null;
-  };
 
-  const routeKey = (route) => {
-    if (route.screen === 'start') return 'start';
-    if (route.screen === 'story') return `story/${route.seat}`;
-    return route.id;
-  };
-
-  const routeHash = (route) => {
-    if (route.screen === 'start') return '#start';
-    if (route.screen === 'story') return storyHash(route.seat);
-    return encodeId(route.id);
-  };
-
-  const setHash = (hash) => {
-    if (location.hash === hash) return;
-    try {
-      history.replaceState(null, '', hash);
-    } catch {
-      location.hash = hash;
+    const list = situations();
+    const readyList = Array.isArray(list)
+      ? list.filter((situation) => situation.status === 'ready')
+      : [];
+    if (!readyList.length) {
+      state.spot = null;
+      return;
     }
-  };
+    if (!readyList.some((situation) => situation.id === state.spot)) {
+      state.spot = readyList[0].id;
+    }
+  }
 
-  const showScreen = (name) => {
-    state.screen = name;
-    els.startScreen.hidden = name !== 'start';
-    els.storyScreen.hidden = name !== 'story';
-    els.chartScreen.hidden = name !== 'chart';
-  };
+  function pickHero(hero) {
+    if (!navTree[hero]) return;
+    if (hero === state.hero) return;
+    state.hero = hero;
+    state.rival = null;
+    state.third = null;
+    state.twoWay = false;
+    state.spot = null;
+    normalise();
+    render();
+  }
 
-  const announce = (message) => {
+  function selectSpot(id) {
+    const chart = spot(id);
+    if (!chart) return false;
+    state.hero = chart.hero;
+    state.rival = chart.rivals.length ? chart.rivals[0] : null;
+    state.third = chart.rivals.length > 1 ? chart.rivals[1] : null;
+    state.twoWay = chart.rivals.length > 1;
+    state.spot = id;
+    normalise();
+    return true;
+  }
+
+  function resetDefault() {
+    state.hero = DEFAULT_SEAT;
+    state.rival = null;
+    state.third = null;
+    state.twoWay = false;
+    state.spot = DEFAULT_SPOT;
+    normalise();
+  }
+
+  function toggleTwoWay() {
+    const nav = tree();
+    if (!nav.triples.length) return;
+    state.twoWay = !state.twoWay;
+    state.third = null;
+    if (state.twoWay) state.rival = nav.triples[0].opener;
+    normalise();
+    render();
+  }
+
+  function cycleSituation(step) {
+    const list = situations().filter((situation) => situation.status === 'ready');
+    if (!list.length) return;
+    const index = list.findIndex((situation) => situation.id === state.spot);
+    const next = list[index < 0 ? 0 : (index + step + list.length) % list.length];
+    if (next.id === state.spot) return;
+    state.spot = next.id;
+    render();
+  }
+
+  function announce(message) {
     if (els.live) els.live.textContent = message;
-  };
+  }
 
-  const openSizeFor = (opener) => {
-    const openSpot = readyById.get(`open/${opener}`);
-    return openSpot ? openSpot.decision.size : '2.5bb';
-  };
-
-  const buildSqueezeChapter = (seat) => {
-    const squeezeSpots = spots.filter(
-      (spot) =>
-        spot.family === 'squeeze' &&
-        spot.hero === seat &&
-        spot.status === 'ready'
-    );
-    if (!squeezeSpots.length) return null;
-
-    const openers = [];
-    squeezeSpots.forEach((spot) => {
-      if (!openers.includes(spot.rivals[0])) openers.push(spot.rivals[0]);
+  function renderPositions() {
+    els.positions.forEach((button) => {
+      const hero = button.getAttribute('data-hero') || button.dataset.hero;
+      const active = hero === state.hero;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
     });
-    let selection = squeezeSelections.get(seat);
-    if (!selection || !openers.includes(selection.opener)) {
-      const first = squeezeSpots[0];
-      selection = { opener: first.rivals[0], caller: first.rivals[1] };
+  }
+
+  function chip(options) {
+    const button = document.createElement('button');
+    const disabled = Boolean(options.disabled);
+    const active = Boolean(options.active) && !disabled;
+    button.type = 'button';
+    button.className = 'chip';
+    button.classList.toggle('is-active', active);
+    button.classList.toggle('is-muted', disabled);
+    button.disabled = disabled;
+    if (options.title) button.title = options.title;
+    button.setAttribute('aria-pressed', String(active));
+
+    const main = document.createElement('span');
+    main.className = 'chip-main';
+    main.textContent = options.text;
+    button.appendChild(main);
+
+    if (options.sub) {
+      const sub = document.createElement('span');
+      sub.className = 'chip-sub';
+      sub.textContent = options.sub;
+      button.appendChild(sub);
     }
-    const forOpener = squeezeSpots.filter(
-      (spot) => spot.rivals[0] === selection.opener
-    );
-    if (!forOpener.some((spot) => spot.rivals[1] === selection.caller)) {
-      selection.caller = forOpener[0].rivals[1];
+
+    if (options.onClick && !disabled) button.addEventListener('click', options.onClick);
+    return button;
+  }
+
+  function row(label, nodes) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'step';
+    const tag = document.createElement('span');
+    tag.className = 'step-label';
+    tag.textContent = label;
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    chips.append(...nodes);
+    wrapper.append(tag, chips);
+    return wrapper;
+  }
+
+  function sideTag(side) {
+    const tag = document.createElement('span');
+    tag.className = 'side-tag';
+    tag.textContent = side === 'before' ? '↑ before you' : '↓ after you';
+    return tag;
+  }
+
+  function renderNav() {
+    const nav = tree();
+    const rows = [];
+
+    const rivalNodes = [
+      chip({
+        text: 'Nobody',
+        sub: nav.solo ? nav.solo.sub : 'the big blind never opens',
+        active: !state.twoWay && state.rival === null,
+        disabled: !nav.solo,
+        title: nav.solo ? 'Nobody opened before you' : 'The big blind never gets to open',
+        onClick: () => {
+          state.twoWay = false;
+          state.rival = null;
+          state.third = null;
+          normalise();
+          render();
+        },
+      }),
+    ];
+
+    for (const side of ['before', 'after']) {
+      const group = nav.pairs.filter((pair) => pair.side === side);
+      if (!group.length) continue;
+      rivalNodes.push(sideTag(side));
+      for (const pair of group) {
+        rivalNodes.push(
+          chip({
+            text: pair.label,
+            sub: pair.sub,
+            active: !state.twoWay && state.rival === pair.rival,
+            onClick: () => {
+              state.twoWay = false;
+              state.rival = pair.rival;
+              state.third = null;
+              normalise();
+              render();
+            },
+          })
+        );
+      }
     }
-    squeezeSelections.set(seat, selection);
 
-    const section = document.createElement('section');
-    section.className = 'chapter';
-
-    const title = document.createElement('h4');
-    title.className = 'chapter-title';
-    title.textContent = 'Someone opened and someone called';
-    section.appendChild(title);
-
-    const openerLabel = document.createElement('p');
-    openerLabel.className = 'chapter-label';
-    openerLabel.textContent = 'Opener';
-    section.appendChild(openerLabel);
-
-    const openerRow = document.createElement('div');
-    openerRow.className = 'chip-row';
-    openerRow.setAttribute('role', 'group');
-    openerRow.setAttribute('aria-label', 'Opener');
-    openers.forEach((opener) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'chip';
-      button.dataset.squeezeOpener = opener;
-      button.setAttribute(
-        'aria-pressed',
-        opener === selection.opener ? 'true' : 'false'
+    if (nav.triples.length) {
+      rivalNodes.push(
+        chip({
+          text: 'Two players',
+          sub: `before you · ${nav.triples.length}`,
+          active: state.twoWay,
+          onClick: toggleTwoWay,
+        })
       );
-      button.textContent = `${opener} opens ${openSizeFor(opener)}`;
-      openerRow.appendChild(button);
-    });
-    section.appendChild(openerRow);
+    }
+    rows.push(row('Rival', rivalNodes));
 
-    const callerLabel = document.createElement('p');
-    callerLabel.className = 'chapter-label';
-    callerLabel.textContent = 'Caller';
-    section.appendChild(callerLabel);
-
-    const callerRow = document.createElement('div');
-    callerRow.className = 'chip-row';
-    callerRow.setAttribute('role', 'group');
-    callerRow.setAttribute('aria-label', 'Caller');
-    const callers = [];
-    forOpener.forEach((spot) => {
-      const caller = spot.rivals[1];
-      if (callers.includes(caller)) return;
-      callers.push(caller);
-      const callStep = (spot.history || []).find((step) => step.action === 'calls');
-      const size = callStep ? callStep.size : spot.history[0]?.size || '2.5bb';
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'chip';
-      button.dataset.squeezeCaller = caller;
-      button.setAttribute(
-        'aria-pressed',
-        caller === selection.caller ? 'true' : 'false'
+    if (state.twoWay) {
+      const openers = [...new Set(nav.triples.map((triple) => triple.opener))];
+      rows.push(
+        row(
+          'Opener',
+          openers.map((opener) =>
+            chip({
+              text: opener.toUpperCase(),
+              active: state.rival === opener,
+              onClick: () => {
+                state.rival = opener;
+                state.third = null;
+                normalise();
+                render();
+              },
+            })
+          )
+        )
       );
-      button.textContent = `${caller} calls ${size}`;
-      callerRow.appendChild(button);
-    });
-    section.appendChild(callerRow);
+      const thirds = nav.triples
+        .filter((triple) => triple.opener === state.rival)
+        .map((triple) => triple.third);
+      rows.push(
+        row(
+          'Caller',
+          thirds.map((third) =>
+            chip({
+              text: third.toUpperCase(),
+              active: state.third === third,
+              onClick: () => {
+                state.third = third;
+                normalise();
+                render();
+              },
+            })
+          )
+        )
+      );
+    }
 
-    const current = squeezeSpots.find(
-      (spot) =>
-        spot.rivals[0] === selection.opener && spot.rivals[1] === selection.caller
+    rows.push(
+      row(
+        'Situation',
+        situations().map((situation) =>
+          chip({
+            text: situation.label,
+            sub: situation.sub,
+            active: state.spot === situation.id,
+            disabled: situation.status === 'pending',
+            title:
+              situation.status === 'pending' ? 'Pending screenshot' : undefined,
+            onClick: () => {
+              state.spot = situation.id;
+              render();
+            },
+          })
+        )
+      )
     );
-    if (current) {
-      const goButton = document.createElement('button');
-      goButton.type = 'button';
-      goButton.className = 'btn squeeze-btn';
-      goButton.dataset.goSpot = current.id;
-      goButton.textContent = `Squeeze ${selection.opener} open + ${selection.caller} call${DOT}${current.sizing}`;
-      section.appendChild(goButton);
-    }
 
-    return section;
-  };
+    els.nav.replaceChildren(...rows);
+  }
 
-  const buildStory = (seat) => {
-    els.storyChapters.textContent = '';
-
-    const openSpot = readyById.get(`open/${seat}`);
-    if (seat !== 'BB' && openSpot) {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'chapter-card';
-      card.dataset.goSpot = openSpot.id;
-      const cardTitle = document.createElement('span');
-      cardTitle.className = 'chapter-title';
-      cardTitle.textContent = 'Everyone folded to you';
-      const cardMeta = document.createElement('span');
-      cardMeta.className = 'chapter-meta';
-      cardMeta.textContent = `${openSpot.decision.label} ${openSpot.decision.size}`;
-      card.append(cardTitle, cardMeta);
-      els.storyChapters.appendChild(card);
-    }
-
-    const openerTargets = [];
-    SEAT_ORDER.slice(0, SEAT_ORDER.indexOf(seat)).forEach((opener) => {
-      const targetId =
-        seat === 'BB' ? `bb-defend/BB/${opener}` : `3bet/${seat}/${opener}`;
-      const spot = readyById.get(targetId);
-      if (!spot) return;
-      const firstStep = (spot.history || [])[0];
-      openerTargets.push({
-        opener,
-        targetId,
-        size: openSizeFor(opener) || (firstStep ? firstStep.size : ''),
-      });
-    });
-
-    if (openerTargets.length) {
-      const section = document.createElement('section');
-      section.className = 'chapter';
-      const title = document.createElement('h4');
-      title.className = 'chapter-title';
-      title.textContent = 'Someone opened before you';
-      const row = document.createElement('div');
-      row.className = 'chip-row';
-      row.setAttribute('role', 'group');
-      row.setAttribute('aria-label', 'Opener');
-      openerTargets.forEach((entry) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'chip';
-        button.dataset.goSpot = entry.targetId;
-        button.textContent = `${entry.opener} opens ${entry.size}`;
-        row.appendChild(button);
-      });
-      section.append(title, row);
-      els.storyChapters.appendChild(section);
-    }
-
-    if (SQUEEZE_HEROES.includes(seat)) {
-      const squeezeChapter = buildSqueezeChapter(seat);
-      if (squeezeChapter) els.storyChapters.appendChild(squeezeChapter);
-    }
-  };
-
-  const focusScreenHeading = (heading) => {
-    if (!(heading instanceof HTMLElement)) return;
-    heading.focus({ preventScroll: true });
-  };
-
-  const renderStart = ({ announceChange = false, focusHeading = false } = {}) => {
-    currentSpot = null;
-    state.seat = null;
-    state.spotId = null;
-    showScreen('start');
-    if (announceChange) announce('Where are you sitting?');
-    if (focusHeading) focusScreenHeading(els.startTitle || els.seatChooser);
-  };
-
-  const renderStory = (
-    seat,
-    { announceChange = false, focusHeading = false, focusSelector = null } = {}
-  ) => {
-    currentSpot = null;
-    state.seat = seat;
-    state.spotId = null;
-    showScreen('story');
-    if (els.storyTitle) els.storyTitle.textContent = `You are in the ${seat}.`;
-    buildStory(seat);
-    if (announceChange) announce(`You are in the ${seat}.`);
-    if (focusSelector && els.storyChapters) {
-      const target = els.storyChapters.querySelector(focusSelector);
-      if (target instanceof HTMLElement) {
-        target.focus({ preventScroll: true });
-        return;
-      }
-    }
-    if (focusHeading) focusScreenHeading(els.storyTitle);
-  };
-
-  const renderBreadcrumb = (spot) => {
-    if (!els.breadcrumb) return;
-    els.breadcrumb.textContent = '';
-    const list = document.createElement('ol');
-    list.className = 'crumb-list';
-
-    const heroItem = document.createElement('li');
-    heroItem.className = 'crumb';
-    const heroButton = document.createElement('button');
-    heroButton.type = 'button';
-    heroButton.className = 'crumb-link';
-    heroButton.dataset.goStory = spot.hero;
-    heroButton.textContent = `You: ${spot.hero}`;
-    heroItem.appendChild(heroButton);
-    list.appendChild(heroItem);
-
-    const rival =
-      Array.isArray(spot.rivals) && spot.rivals.length ? spot.rivals[0] : null;
-    const steps = Array.isArray(spot.history) ? spot.history : [];
-    steps.forEach((step) => {
-      const item = document.createElement('li');
-      item.className = 'crumb';
-      const label = `${step.seat} ${step.action} ${step.size}`;
-      let target = null;
-      if (step.hero) {
-        if (step.action === 'opens') target = `open/${spot.hero}`;
-        else if (step.action === '3-bets') {
-          target =
-            spot.hero === 'BB'
-              ? `bb-defend/BB/${rival}`
-              : `3bet/${spot.hero}/${rival}`;
-        } else if (step.action === '4-bets') {
-          target = `4bet/${spot.hero}/${rival}`;
-        }
-      }
-      if (target && readyById.has(target)) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'crumb-link';
-        button.dataset.goSpot = target;
-        button.textContent = label;
-        item.appendChild(button);
-      } else {
-        const text = document.createElement('span');
-        text.className = 'crumb-text';
-        text.textContent = label;
-        item.appendChild(text);
-      }
-      list.appendChild(item);
-    });
-
-    const currentItem = document.createElement('li');
-    currentItem.className = 'crumb';
-    const current = document.createElement('span');
-    current.className = 'crumb-current';
-    current.setAttribute('aria-current', 'step');
-    current.textContent = `Your decision: ${spot.decision.label} ${spot.decision.size}`;
-    currentItem.appendChild(current);
-    list.appendChild(currentItem);
-
-    els.breadcrumb.appendChild(list);
-  };
-
-  const renderHistory = (spot) => {
-    if (!els.history) return;
-    els.history.textContent = '';
-    const steps = Array.isArray(spot.history) ? spot.history : [];
+  function renderHistory(chart) {
+    const steps = Array.isArray(chart.history) ? chart.history : [];
+    els.history.replaceChildren();
     els.history.hidden = steps.length === 0;
     steps.forEach((step) => {
       const item = document.createElement('li');
-      item.className = `step${step.hero ? ' is-hero' : ''}`;
+      item.className = step.hero ? 'step is-hero' : 'step';
       const seat = document.createElement('span');
       seat.className = 'step-seat';
       seat.textContent = step.seat;
@@ -468,132 +377,80 @@
       const size = document.createElement('span');
       size.className = 'step-size';
       size.textContent = step.size;
-      item.append(seat, document.createTextNode(' '), action, document.createTextNode(' '), size);
+      item.append(
+        seat,
+        document.createTextNode(' '),
+        action,
+        document.createTextNode(' '),
+        size
+      );
       if (step.hero) {
-        const sr = document.createElement('span');
-        sr.className = 'sr-only';
-        sr.textContent = ' (you)';
-        item.appendChild(sr);
+        const you = document.createElement('span');
+        you.className = 'step-you';
+        you.textContent = ' (you)';
+        item.appendChild(you);
       }
       els.history.appendChild(item);
     });
-  };
+  }
 
-  const renderLegend = (family) => {
-    if (!els.legend) return;
-    els.legend.textContent = '';
-    const entries = Array.isArray(family.legend) ? family.legend : [];
-    entries.forEach((entry) => {
-      const item = document.createElement('li');
-      const swatch = document.createElement('span');
-      swatch.className = 'swatch';
-      swatch.dataset.key = entry.key;
-      swatch.setAttribute('aria-hidden', 'true');
-      swatch.style.setProperty('--swatch', entry.color);
-      const label = document.createElement('span');
-      label.textContent = entry.label;
-      item.append(swatch, label);
-      els.legend.appendChild(item);
-    });
-  };
-
-  const stepSize = (child, action) => {
-    const steps = Array.isArray(child.history) ? child.history : [];
-    const match =
-      steps.find((step) => step.action === action && !step.hero) ||
-      steps.find((step) => step.action === action);
-    return match ? match.size : child.sizing;
-  };
-
-  const continuationLabel = (parent, child) => {
-    const rival = (child.rivals && child.rivals[0]) || '';
-    if (parent.family === 'open') {
-      const size = stepSize(child, '3-bets');
-      return `If ${rival} 3-bets ${size} → your 4-bet range`;
-    }
-    if (parent.family === '4bet') {
-      const size = stepSize(child, '5-bets');
-      return `If ${rival} 5-bets ${size} → your 6-bet jam`;
-    }
-    const size = stepSize(child, '4-bets');
-    return `If ${rival} 4-bets ${size} → your 5-bet range`;
-  };
-
-  const endNoteFor = (family) => {
-    if (family === '5bet') {
-      return 'After your 5-bet, the next chart is your response to a 6-bet jam. That chart is not in this set yet.';
-    }
-    if (family === '6bet') {
-      return '6-bet jam is all-in. This is the end of the chart set.';
-    }
-    if (family === 'squeeze') {
-      return "After your squeeze, the next chart faces the opener's 4-bet. That chart is not in this set yet.";
-    }
-    return null;
-  };
-
-  const renderNext = (spot) => {
-    if (!els.nextCards) return;
-    els.nextCards.textContent = '';
-    const children = childrenOf(spot);
-    if (children.length) {
-      children.forEach((child) => {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'next-card';
-        if (child.status === 'ready') {
-          card.dataset.goSpot = child.id;
-        } else {
-          card.disabled = true;
-        }
+  function renderLegend(family) {
+    const entries = family && Array.isArray(family.legend) ? family.legend : [];
+    els.legend.replaceChildren(
+      ...entries.map((entry) => {
+        const item = document.createElement('li');
+        const swatch = document.createElement('span');
+        swatch.className = 'swatch';
+        swatch.dataset.key = entry.key;
+        swatch.setAttribute('aria-hidden', 'true');
+        swatch.style.setProperty('--swatch', entry.color);
         const label = document.createElement('span');
-        label.className = 'next-card-title';
-        label.textContent = continuationLabel(spot, child);
-        card.appendChild(label);
-        if (child.status !== 'ready') {
-          const tag = document.createElement('span');
-          tag.className = 'pending-tag';
-          tag.textContent = 'Pending screenshot';
-          card.appendChild(tag);
-        }
-        els.nextCards.appendChild(card);
-      });
-      return;
-    }
-    const note = endNoteFor(spot.family);
-    if (note) {
-      const paragraph = document.createElement('p');
-      paragraph.className = 'end-note';
-      paragraph.textContent = note;
-      els.nextCards.appendChild(paragraph);
-    }
-  };
+        label.textContent = entry.label;
+        item.append(swatch, label);
+        return item;
+      })
+    );
+  }
 
-  const renderPager = (spot) => {
-    const list = readyByGroup.get(`${spot.family}|${spot.hero}`) || [];
-    const index = list.findIndex((entry) => entry.id === spot.id);
-    const count = list.length;
-    if (els.counter) {
-      els.counter.textContent = `${Math.max(index + 1, 1)} / ${count}`;
-    }
-    const single = count <= 1;
-    if (els.pager) els.pager.hidden = single;
-    if (els.prevBtn) els.prevBtn.disabled = single;
-    if (els.nextBtn) els.nextBtn.disabled = single;
-  };
+  function showImageError() {
+    els.chartImg.hidden = true;
+    if (els.chartError) els.chartError.hidden = false;
+  }
 
-  const renderZoom = () => {
+  function clearImageError() {
+    if (els.chartError) els.chartError.hidden = true;
+    els.chartImg.hidden = false;
+  }
+
+  function renderImage(chart) {
+    state.retrying = false;
+    clearImageError();
+    els.chartImg.width = chart.width;
+    els.chartImg.height = chart.height;
+    els.chartImg.alt = `${chart.title} range chart`;
+    els.chartImg.src = chart.image;
+  }
+
+  function renderPanel(chart) {
+    els.spotTitle.textContent = chart.title;
+    renderHistory(chart);
+    if (els.decisionValue) {
+      els.decisionValue.textContent = `${chart.decision.label} ${chart.decision.size}`;
+    }
+    renderLegend(familyById.get(chart.family));
+    renderImage(chart);
+  }
+
+  function renderZoom() {
     const level = state.zoom;
     els.viewport.dataset.zoom = level;
-    if (els.zoomLevel) {
-      els.zoomLevel.textContent = level === 'fit' ? 'Fit' : `${level}\u00d7`;
-    }
-    if (els.zoomOut) els.zoomOut.disabled = level === 'fit';
-    if (els.zoomIn) els.zoomIn.disabled = level === '3';
-    if (els.zoomFit) els.zoomFit.disabled = level === 'fit';
-  };
+    els.zoomLevel.textContent = level === 'fit' ? 'Fit' : `${level}\u00d7`;
+    els.zoomOut.disabled = level === 'fit';
+    els.zoomIn.disabled = level === '3';
+    els.zoomFit.disabled = level === 'fit';
+  }
 
-  const setZoom = (level, { resetScroll = false } = {}) => {
+  function setZoom(level, { resetScroll = false } = {}) {
     if (!ZOOM_ORDER.includes(level)) return;
     state.zoom = level;
     renderZoom();
@@ -601,356 +458,67 @@
       els.viewport.scrollTop = 0;
       els.viewport.scrollLeft = 0;
     }
-  };
-
-  const showImageError = () => {
-    els.chartImg.hidden = true;
-    if (els.chartError) els.chartError.hidden = false;
-  };
-
-  const clearImageError = () => {
-    if (els.chartError) els.chartError.hidden = true;
-    els.chartImg.hidden = false;
-  };
-
-  const renderImage = (spot) => {
-    state.retrying = false;
-    clearImageError();
-    els.chartImg.width = spot.width;
-    els.chartImg.height = spot.height;
-    els.chartImg.alt = `${spot.title} range chart`;
-    els.chartImg.src = spot.image;
-  };
-
-  const renderChart = (
-    spot,
-    { announceChange = false, focusHeading = false } = {}
-  ) => {
-    const family = familyById.get(spot.family);
-    if (!family) return;
-    currentSpot = spot;
-    state.seat = null;
-    state.spotId = spot.id;
-    showScreen('chart');
-
-    renderBreadcrumb(spot);
-    els.spotTitle.textContent = spot.title;
-    renderHistory(spot);
-    if (els.decisionValue) {
-      els.decisionValue.textContent = `${spot.decision.label} ${spot.decision.size}`;
-    }
-    renderLegend(family);
-    renderNext(spot);
-    renderPager(spot);
-    renderImage(spot);
-    setZoom('fit', { resetScroll: true });
-    if (announceChange) announce(spot.title);
-    if (focusHeading) focusScreenHeading(els.spotTitle);
-  };
-
-  const applyRoute = (
-    route,
-    {
-      updateHash = true,
-      announceChange = true,
-      focusHeading = false,
-      focusSelector = null,
-    } = {}
-  ) => {
-    const key = routeKey(route);
-    if (state.routeKey === key) {
-      if (updateHash) setHash(routeHash(route));
-      return;
-    }
-    state.routeKey = key;
-    if (route.screen === 'start') {
-      renderStart({ announceChange, focusHeading });
-    } else if (route.screen === 'story') {
-      renderStory(route.seat, { announceChange, focusHeading, focusSelector });
-    } else {
-      const spot = readyById.get(route.id);
-      if (!spot) {
-        state.routeKey = 'start';
-        renderStart({ announceChange, focusHeading });
-        if (updateHash) setHash('#start');
-        return;
-      }
-      renderChart(spot, { announceChange, focusHeading });
-    }
-    if (updateHash) setHash(routeHash(route));
-  };
-
-  const navigate = (delta) => {
-    if (state.screen !== 'chart' || !currentSpot) return;
-    const list = readyByGroup.get(`${currentSpot.family}|${currentSpot.hero}`) || [];
-    if (list.length <= 1) return;
-    const index = list.findIndex((entry) => entry.id === currentSpot.id);
-    if (index < 0) return;
-    const next = list[(index + delta + list.length) % list.length];
-    applyRoute({ screen: 'chart', id: next.id }, { updateHash: true, announceChange: true });
-  };
-
-  const syncFromLocation = () => {
-    const route = parseRoute(decodeHash());
-    if (!route) {
-      applyRoute(
-        { screen: 'start' },
-        { updateHash: true, announceChange: true }
-      );
-      return;
-    }
-    applyRoute(route, { updateHash: false, announceChange: true });
-  };
-
-  const toggleZoom = () => {
-    setZoom(state.zoom === '2' ? 'fit' : '2');
-  };
-
-  /* Events: landing and entry chapters */
-  els.seatChooser.addEventListener('click', (event) => {
-    const button =
-      event.target instanceof Element
-        ? event.target.closest('[data-seat-choice]')
-        : null;
-    if (!button || !els.seatChooser.contains(button)) return;
-    const seat = button.dataset.seatChoice;
-    if (!seat || !SEAT_ORDER.includes(seat)) return;
-    applyRoute(
-      { screen: 'story', seat },
-      { updateHash: true, announceChange: true, focusHeading: true }
-    );
-  });
-
-  els.storyChapters.addEventListener('click', (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    if (!target) return;
-    const goSpot = target.closest('[data-go-spot]');
-    if (goSpot && els.storyChapters.contains(goSpot)) {
-      const id = goSpot.dataset.goSpot;
-      if (id && readyById.has(id)) {
-        applyRoute(
-          { screen: 'chart', id },
-          { updateHash: true, announceChange: true, focusHeading: true }
-        );
-      }
-      return;
-    }
-    if (!state.seat) return;
-
-    const openerButton = target.closest('[data-squeeze-opener]');
-    if (openerButton && els.storyChapters.contains(openerButton)) {
-      const selection = squeezeSelections.get(state.seat);
-      if (!selection) return;
-      const opener = openerButton.dataset.squeezeOpener;
-      if (!opener) return;
-      selection.opener = opener;
-      selection.caller = null;
-      renderStory(state.seat, {
-        announceChange: false,
-        focusSelector: `[data-squeeze-opener="${opener}"]`,
-      });
-      return;
-    }
-
-    const callerButton = target.closest('[data-squeeze-caller]');
-    if (callerButton && els.storyChapters.contains(callerButton)) {
-      const selection = squeezeSelections.get(state.seat);
-      if (!selection) return;
-      const caller = callerButton.dataset.squeezeCaller;
-      if (!caller) return;
-      selection.caller = caller;
-      renderStory(state.seat, {
-        announceChange: false,
-        focusSelector: `[data-squeeze-caller="${caller}"]`,
-      });
-    }
-  });
-
-  /* Events: breadcrumb, continuation cards, pager */
-  els.breadcrumb.addEventListener('click', (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    if (!target) return;
-    const goStory = target.closest('[data-go-story]');
-    if (goStory && els.breadcrumb.contains(goStory)) {
-      const seat = goStory.dataset.goStory;
-      if (!seat || !SEAT_ORDER.includes(seat)) return;
-      applyRoute(
-        { screen: 'story', seat },
-        { updateHash: true, announceChange: true, focusHeading: true }
-      );
-      return;
-    }
-    const goSpot = target.closest('[data-go-spot]');
-    if (goSpot && els.breadcrumb.contains(goSpot)) {
-      const id = goSpot.dataset.goSpot;
-      if (!id || !readyById.has(id)) return;
-      applyRoute(
-        { screen: 'chart', id },
-        { updateHash: true, announceChange: true, focusHeading: true }
-      );
-    }
-  });
-
-  els.nextCards.addEventListener('click', (event) => {
-    const button =
-      event.target instanceof Element
-        ? event.target.closest('[data-go-spot]')
-        : null;
-    if (!button || !els.nextCards.contains(button) || button.disabled) return;
-    const id = button.dataset.goSpot;
-    if (!id || !readyById.has(id)) return;
-    applyRoute(
-      { screen: 'chart', id },
-      { updateHash: true, announceChange: true, focusHeading: true }
-    );
-  });
-
-  if (els.prevBtn) els.prevBtn.addEventListener('click', () => navigate(-1));
-  if (els.nextBtn) els.nextBtn.addEventListener('click', () => navigate(1));
-
-  /* Events: zoom controls */
-  if (els.zoomOut) {
-    els.zoomOut.addEventListener('click', () => {
-      const index = ZOOM_ORDER.indexOf(state.zoom);
-      if (index > 0) setZoom(ZOOM_ORDER[index - 1]);
-    });
-  }
-  if (els.zoomIn) {
-    els.zoomIn.addEventListener('click', () => {
-      const index = ZOOM_ORDER.indexOf(state.zoom);
-      if (index < ZOOM_ORDER.length - 1) setZoom(ZOOM_ORDER[index + 1]);
-    });
-  }
-  if (els.zoomFit) {
-    els.zoomFit.addEventListener('click', () => setZoom('fit', { resetScroll: true }));
   }
 
-  /* Events: chart image states */
-  els.chartImg.addEventListener('error', () => {
-    if (!currentSpot || currentSpot.status !== 'ready') return;
-    showImageError();
-    if (state.retrying) {
-      state.retrying = false;
-      if (els.retryBtn) els.retryBtn.focus();
-    }
-  });
-
-  els.chartImg.addEventListener('load', () => {
-    if (!currentSpot) return;
-    clearImageError();
-    if (state.retrying) {
-      state.retrying = false;
-      if (els.zoomIn) els.zoomIn.focus();
-    }
-  });
-
-  if (els.retryBtn) {
-    els.retryBtn.addEventListener('click', () => {
-      const spot = currentSpot;
-      if (!spot || !spot.image) return;
-      state.retrying = true;
-      clearImageError();
-      els.chartImg.src = `${spot.image}?retry=${Date.now()}`;
-    });
+  function toggleZoom() {
+    setZoom(state.zoom === 'fit' ? '2' : 'fit');
   }
 
-  /* Events: chart gestures */
-  let pointer = null;
-  let lastTouch = { time: 0, x: 0, y: 0 };
-  let suppressDblClickUntil = 0;
-
-  const isErrorTarget = (target) =>
-    target instanceof Element && Boolean(target.closest('.chart-error'));
-
-  els.viewport.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    if (isErrorTarget(event.target)) return;
-    pointer = {
-      id: event.pointerId,
-      type: event.pointerType,
-      startX: event.clientX,
-      startY: event.clientY,
-      scrollLeft: els.viewport.scrollLeft,
-      scrollTop: els.viewport.scrollTop,
-      pan: state.zoom !== 'fit' && event.pointerType === 'mouse',
-    };
-    if (pointer.pan) {
+  function syncHash() {
+    const target = `#${state.hero}/${state.spot}`;
+    if (window.location.hash !== target) {
       try {
-        els.viewport.setPointerCapture(event.pointerId);
+        window.history.replaceState(null, '', target);
       } catch {
-        /* ignore */
+        location.hash = target;
       }
-      event.preventDefault();
     }
-  });
+  }
 
-  els.viewport.addEventListener('pointermove', (event) => {
-    if (!pointer || event.pointerId !== pointer.id) return;
-    const dx = event.clientX - pointer.startX;
-    const dy = event.clientY - pointer.startY;
-    if (pointer.pan) {
-      els.viewport.scrollLeft = pointer.scrollLeft - dx;
-      els.viewport.scrollTop = pointer.scrollTop - dy;
-      event.preventDefault();
+  function render() {
+    const chart = spot(state.spot);
+    if (!chart) return;
+    const spotChanged = chart.id !== lastRenderedSpotId;
+    currentSpot = chart;
+    lastRenderedSpotId = chart.id;
+
+    renderPositions();
+    renderNav();
+    renderPanel(chart);
+    if (spotChanged) setZoom('fit', { resetScroll: true });
+    if (chart.id !== lastAnnouncedSpotId) {
+      lastAnnouncedSpotId = chart.id;
+      announce(chart.title);
     }
-  });
+    syncHash();
+  }
 
-  const endPointer = (event) => {
-    if (!pointer || event.pointerId !== pointer.id) return;
-    const gesture = pointer;
-    pointer = null;
-    if (gesture.pan) {
-      try {
-        els.viewport.releasePointerCapture(event.pointerId);
-      } catch {
-        /* ignore */
-      }
+  function spotFromHash(hash) {
+    const raw = String(hash || '').replace(/^#/, '');
+    if (!raw) return null;
+    const slash = raw.indexOf('/');
+    const head = slash === -1 ? raw : raw.slice(0, slash);
+    if (SEATS.includes(head)) {
+      const rest = slash === -1 ? '' : raw.slice(slash + 1);
+      const chart = spot(rest);
+      if (chart && chart.hero === head) return chart.id;
+      return null;
+    }
+    const chart = spot(raw);
+    return chart ? chart.id : null;
+  }
+
+  function syncFromLocation() {
+    const id = spotFromHash(window.location.hash);
+    if (id && selectSpot(id)) {
+      render();
       return;
     }
-    if (event.type === 'pointercancel') return;
+    resetDefault();
+    render();
+  }
 
-    const dx = event.clientX - gesture.startX;
-    const dy = event.clientY - gesture.startY;
-    const absX = Math.abs(dx);
-    const absY = Math.abs(dy);
-
-    if (gesture.type === 'touch' && absX <= 12 && absY <= 12) {
-      const now = Date.now();
-      if (
-        now - lastTouch.time <= 320 &&
-        Math.hypot(event.clientX - lastTouch.x, event.clientY - lastTouch.y) <= 30
-      ) {
-        lastTouch = { time: 0, x: 0, y: 0 };
-        suppressDblClickUntil = Date.now() + 500;
-        toggleZoom();
-        return;
-      }
-      lastTouch = { time: now, x: event.clientX, y: event.clientY };
-    }
-
-    if (state.zoom !== 'fit') return;
-    if (state.screen !== 'chart') return;
-    if (absX >= 60 && absX >= absY * 1.5) {
-      if (dx < 0) navigate(1);
-      else navigate(-1);
-    }
-  };
-
-  els.viewport.addEventListener('pointerup', endPointer);
-  els.viewport.addEventListener('pointercancel', endPointer);
-
-  els.viewport.addEventListener('dblclick', (event) => {
-    if (Date.now() < suppressDblClickUntil) return;
-    if (isErrorTarget(event.target)) return;
-    toggleZoom();
-  });
-
-  els.viewport.addEventListener('dragstart', (event) => {
-    if (event.target === els.chartImg) event.preventDefault();
-  });
-
-  /* Events: all spots dialog */
-  const applySearch = () => {
+  function applySearch() {
     if (!els.searchInput || !els.spotGroups) return;
     const query = els.searchInput.value.trim();
     const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -979,9 +547,9 @@
       els.spotEmpty.hidden = true;
       els.spotEmpty.textContent = '';
     }
-  };
+  }
 
-  const openDialog = () => {
+  function openDialog() {
     if (!els.dialog) return;
     if (!els.dialog.open) {
       if (els.searchInput) els.searchInput.value = '';
@@ -990,92 +558,251 @@
       else els.dialog.setAttribute('open', '');
     }
     if (els.searchInput) els.searchInput.focus();
-  };
+  }
 
-  const closeDialog = () => {
+  function closeDialog() {
     if (!els.dialog) return;
     if (els.dialog.open && typeof els.dialog.close === 'function') els.dialog.close();
     else els.dialog.removeAttribute('open');
-  };
-
-  if (els.openAllBtn) els.openAllBtn.addEventListener('click', openDialog);
-  if (els.closeDialogBtn) els.closeDialogBtn.addEventListener('click', closeDialog);
-  if (els.searchInput) els.searchInput.addEventListener('input', applySearch);
-
-  if (els.dialog) {
-    els.dialog.addEventListener('click', (event) => {
-      if (event.target === els.dialog) closeDialog();
-    });
   }
 
-  if (els.spotGroups) {
-    els.spotGroups.addEventListener('click', (event) => {
-      const button =
-        event.target instanceof Element
-          ? event.target.closest('button[data-spot-id]')
-          : null;
-      if (!button || button.disabled) return;
-      const id = button.dataset.spotId;
-      if (!id || !readyById.has(id)) return;
-      closeDialog();
-      applyRoute(
-        { screen: 'chart', id },
-        { updateHash: true, announceChange: true, focusHeading: true }
-      );
+  function boot() {
+    els.positions.forEach((button) => {
+      button.addEventListener('click', () => {
+        const hero = button.getAttribute('data-hero') || button.dataset.hero;
+        if (hero) pickHero(hero);
+      });
     });
-  }
 
-  /* Keyboard: story navigation and dialog */
-  window.addEventListener('keydown', (event) => {
-    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-    const target = event.target;
-    const typing =
-      target instanceof HTMLElement &&
-      (target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.tagName === 'SELECT' ||
-        target.isContentEditable);
-    if (typing) return;
-    if (els.dialog && els.dialog.open) {
-      if (event.key === 'Escape') {
+    /* Zoom controls */
+    els.zoomOut.addEventListener('click', () => {
+      const index = ZOOM_ORDER.indexOf(state.zoom);
+      if (index > 0) setZoom(ZOOM_ORDER[index - 1]);
+    });
+    els.zoomIn.addEventListener('click', () => {
+      const index = ZOOM_ORDER.indexOf(state.zoom);
+      if (index < ZOOM_ORDER.length - 1) setZoom(ZOOM_ORDER[index + 1]);
+    });
+    els.zoomFit.addEventListener('click', () => setZoom('fit', { resetScroll: true }));
+
+    /* Chart image states */
+    els.chartImg.addEventListener('error', () => {
+      if (!currentSpot || currentSpot.status !== 'ready') return;
+      showImageError();
+      if (state.retrying) {
+        state.retrying = false;
+        if (els.retryBtn) els.retryBtn.focus();
+      }
+    });
+
+    els.chartImg.addEventListener('load', () => {
+      if (!currentSpot) return;
+      clearImageError();
+      if (state.retrying) {
+        state.retrying = false;
+        if (els.zoomIn) els.zoomIn.focus();
+      }
+    });
+
+    // Retry the failed chart image with a cache-busting query.
+    if (els.retryBtn) {
+      els.retryBtn.addEventListener('click', () => {
+        const chart = currentSpot;
+        if (!chart || !chart.image) return;
+        state.retrying = true;
+        clearImageError();
+        els.chartImg.src = `${chart.image}?retry=${Date.now()}`;
+      });
+    }
+
+    /* Chart gestures */
+    let pointer = null;
+    let lastTouch = { time: 0, x: 0, y: 0 };
+    let suppressDblClickUntil = 0;
+
+    const isErrorTarget = (target) =>
+      target instanceof Element && Boolean(target.closest('.chart-error'));
+
+    els.viewport.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if (isErrorTarget(event.target)) return;
+      pointer = {
+        id: event.pointerId,
+        type: event.pointerType,
+        startX: event.clientX,
+        startY: event.clientY,
+        scrollLeft: els.viewport.scrollLeft,
+        scrollTop: els.viewport.scrollTop,
+        pan: state.zoom !== 'fit' && event.pointerType === 'mouse',
+      };
+      if (pointer.pan) {
+        try {
+          els.viewport.setPointerCapture(event.pointerId);
+        } catch {
+          /* ignore */
+        }
         event.preventDefault();
+      }
+    });
+
+    els.viewport.addEventListener('pointermove', (event) => {
+      if (!pointer || event.pointerId !== pointer.id) return;
+      const dx = event.clientX - pointer.startX;
+      const dy = event.clientY - pointer.startY;
+      if (pointer.pan) {
+        els.viewport.scrollLeft = pointer.scrollLeft - dx;
+        els.viewport.scrollTop = pointer.scrollTop - dy;
+        event.preventDefault();
+      }
+    });
+
+    const endPointer = (event) => {
+      if (!pointer || event.pointerId !== pointer.id) return;
+      const gesture = pointer;
+      pointer = null;
+      if (gesture.pan) {
+        try {
+          els.viewport.releasePointerCapture(event.pointerId);
+        } catch {
+          /* ignore */
+        }
+        return;
+      }
+      if (event.type === 'pointercancel') return;
+
+      const dx = event.clientX - gesture.startX;
+      const dy = event.clientY - gesture.startY;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      if (gesture.type === 'touch' && absX <= 12 && absY <= 12) {
+        const now = Date.now();
+        if (
+          now - lastTouch.time <= 320 &&
+          Math.hypot(event.clientX - lastTouch.x, event.clientY - lastTouch.y) <= 30
+        ) {
+          lastTouch = { time: 0, x: 0, y: 0 };
+          suppressDblClickUntil = Date.now() + 500;
+          toggleZoom();
+          return;
+        }
+        lastTouch = { time: now, x: event.clientX, y: event.clientY };
+      }
+
+      if (state.zoom !== 'fit') return;
+      if (absX >= 60 && absX >= absY * 1.5) {
+        if (dx < 0) cycleSituation(1);
+        else cycleSituation(-1);
+      }
+    };
+
+    els.viewport.addEventListener('pointerup', endPointer);
+    els.viewport.addEventListener('pointercancel', endPointer);
+
+    els.viewport.addEventListener('dblclick', (event) => {
+      if (Date.now() < suppressDblClickUntil) return;
+      if (isErrorTarget(event.target)) return;
+      toggleZoom();
+    });
+
+    els.viewport.addEventListener('dragstart', (event) => {
+      if (event.target === els.chartImg) event.preventDefault();
+    });
+
+    /* All spots dialog */
+    if (els.openAllBtn) els.openAllBtn.addEventListener('click', openDialog);
+    if (els.closeDialogBtn) els.closeDialogBtn.addEventListener('click', closeDialog);
+    if (els.searchInput) els.searchInput.addEventListener('input', applySearch);
+
+    if (els.dialog) {
+      els.dialog.addEventListener('click', (event) => {
+        if (event.target === els.dialog) closeDialog();
+      });
+    }
+
+    if (els.spotGroups) {
+      els.spotGroups.addEventListener('click', (event) => {
+        const button =
+          event.target instanceof Element
+            ? event.target.closest('button[data-spot-id]')
+            : null;
+        if (!button || button.disabled) return;
+        const id = button.dataset.spotId;
+        if (!id || !readyById.has(id)) return;
+        if (!selectSpot(id)) return;
         closeDialog();
-      }
-      return;
+        render();
+        if (els.spotTitle && typeof els.spotTitle.focus === 'function') {
+          els.spotTitle.focus({ preventScroll: true });
+        }
+      });
     }
-    if (event.key === '[' || event.key === 'ArrowLeft') {
-      if (state.screen === 'chart') {
+
+    /* Keyboard shortcuts */
+    window.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      if (els.dialog && els.dialog.open) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeDialog();
+        }
+        return;
+      }
+      const target = event.target;
+      const typing =
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      if (typing) return;
+
+      const digit = Number(event.key);
+      if (Number.isInteger(digit) && digit >= 1 && digit <= SEATS.length) {
+        pickHero(SEATS[digit - 1]);
+        return;
+      }
+      if (event.key === '[' || event.key === ']') {
         event.preventDefault();
-        navigate(-1);
+        cycleSituation(event.key === ']' ? 1 : -1);
+        return;
       }
-      return;
-    }
-    if (event.key === ']' || event.key === 'ArrowRight') {
-      if (state.screen === 'chart') {
+      if (event.key === 't') {
+        if (tree().triples.length) {
+          event.preventDefault();
+          toggleTwoWay();
+        }
+        return;
+      }
+      if (event.key === '/') {
         event.preventDefault();
-        navigate(1);
+        openDialog();
       }
-      return;
+    });
+
+    window.addEventListener('hashchange', syncFromLocation);
+    window.addEventListener('popstate', syncFromLocation);
+
+    applySearch();
+    const initialId = spotFromHash(window.location.hash);
+    if (initialId && selectSpot(initialId)) {
+      render();
+    } else {
+      resetDefault();
+      render();
     }
-    if (event.key === '/') {
-      event.preventDefault();
-      openDialog();
+
+    if (ctxChartComplete()) {
+      if (els.chartImg.naturalWidth === 0) showImageError();
+      else clearImageError();
     }
-  });
-
-  window.addEventListener('hashchange', syncFromLocation);
-  window.addEventListener('popstate', syncFromLocation);
-
-  /* Boot */
-  applySearch();
-  const initialRoute = parseRoute(decodeHash());
-  applyRoute(initialRoute || { screen: 'start' }, {
-    updateHash: true,
-    announceChange: true,
-  });
-
-  if (currentSpot && els.chartImg.complete) {
-    if (els.chartImg.naturalWidth === 0) showImageError();
-    else clearImageError();
   }
+
+  function ctxChartComplete() {
+    return Boolean(els.chartImg && els.chartImg.complete);
+  }
+
+  boot();
 })();

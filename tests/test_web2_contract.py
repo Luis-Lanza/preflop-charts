@@ -1,4 +1,4 @@
-"""Independent web2 v3 contract probes (specs S2-S7)."""
+"""Independent web2 v4 contract probes (specs S1-S7)."""
 
 import json
 import pathlib
@@ -9,6 +9,8 @@ from urllib.parse import urljoin
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SEATS = ["UTG", "HJ", "CO", "BTN", "SB", "BB"]
+SEAT_IDS = ["utg", "hj", "co", "btn", "sb", "bb"]
+HINT = "Keys: 1-6 seat \u00b7 [ ] situation \u00b7 t two players before you"
 
 
 class Web2ContractTest(unittest.TestCase):
@@ -16,6 +18,9 @@ class Web2ContractTest(unittest.TestCase):
     def setUpClass(cls):
         cls.html = (ROOT / "web2/dist/index.html").read_text(encoding="utf-8")
         cls.js = (ROOT / "web2/src/scripts/app.js").read_text(encoding="utf-8")
+        cls.astro = (ROOT / "web2/src/pages/index.astro").read_text(
+            encoding="utf-8"
+        )
 
     def test_deploy_workflow_and_gitignore(self):
         wf = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
@@ -37,7 +42,7 @@ class Web2ContractTest(unittest.TestCase):
             r = subprocess.run(["git", "check-ignore", "-q", p], cwd=ROOT)
             self.assertNotEqual(r.returncode, 0, p)
 
-    def test_built_dom_contract(self):
+    def test_payload_has_nav_tree_and_spot_meta(self):
         payload = json.loads(
             re.search(
                 r'<script[^>]*id="payload"[^>]*>(.*?)</script>', self.html, re.S
@@ -46,128 +51,195 @@ class Web2ContractTest(unittest.TestCase):
         self.assertEqual(
             payload["meta"],
             {
-                "format": "6-max cash · 100bb",
+                "format": "6-max cash \u00b7 100bb",
                 "source": "GTO Wizard",
                 "charts": 76,
                 "spots": 85,
                 "pending": 9,
             },
         )
+        self.assertEqual(list(payload["nav"]), SEATS)
         self.assertEqual(self.html.count('class="spot-row"'), 85)
         self.assertEqual(self.html.count('class="pending-tag"'), 9)
+        self.assertIn("Pending screenshot", self.html)
 
-        # Landing is the server-rendered default screen with six seat buttons.
-        self.assertIn("Where are you sitting?", self.html)
+    def test_built_dom_has_cascade_shell_and_ssr_chart(self):
+        # Header: title, subtitle, All spots and six seat buttons with keys.
+        self.assertIn("<h1>Preflop charts</h1>", self.html)
+        self.assertIn("6-max cash \u00b7 100bb \u00b7 GTO Wizard charts", self.html)
+        self.assertIn('id="open-all"', self.html)
+        self.assertIn("All spots", self.html)
+        self.assertRegex(self.html, r'<nav[^>]*class="positions"')
         self.assertEqual(
-            re.findall(r'data-seat-choice="([A-Z]+)"', self.html), SEATS
+            re.findall(r'data-hero="([A-Z]+)"', self.html), SEATS
         )
-        self.assertRegex(self.html, r'<section[^>]*id="start-screen"[^>]*>')
-        self.assertRegex(self.html, r'<section[^>]*id="story-screen"[^>]*hidden')
-        self.assertRegex(self.html, r'<section[^>]*id="chart-screen"[^>]*hidden')
+        self.assertEqual(len(re.findall(r'class="pos"', self.html)), 6)
+        pos_buttons = re.findall(
+            r'<button[^>]*class="pos"[^>]*>.*?</button>', self.html, re.S
+        )
+        self.assertEqual(len(pos_buttons), 6)
+        for index, (seat, button) in enumerate(zip(SEATS, pos_buttons), start=1):
+            with self.subTest(seat=seat):
+                self.assertIn(f'data-hero="{seat}"', button)
+                self.assertIn(f'class="pos-key">{index}</span>', button)
+                self.assertIn(seat, button)
+                expected = "true" if seat == "UTG" else "false"
+                self.assertIn(f'aria-pressed="{expected}"', button)
 
-        # The v2 family tab strip and global seat chip rows are gone.
-        self.assertNotIn('id="family-tabs"', self.html)
-        self.assertNotIn('class="family-tabs"', self.html)
-        self.assertNotIn('id="seat-controls"', self.html)
-        self.assertNotRegex(self.html, r"<button[^>]*data-family=")
+        # Controls container and hint live in SSR; rows hydrate client-side.
+        self.assertIn('id="nav"', self.html)
+        self.assertRegex(self.html, r'<nav[^>]*id="cascade"')
+        self.assertIn(HINT, self.html)
 
+        # Initial chart panel renders UTG open raise server side.
+        self.assertIn('id="spot-title"', self.html)
+        self.assertIn("UTG open raise \u00b7 2.5bb", self.html)
+        self.assertIn('id="history"', self.html)
+        self.assertIn('id="decision-value"', self.html)
+        self.assertIn("Open raise 2.5bb", self.html)
+        self.assertIn('id="chart-img"', self.html)
+        self.assertIn('src="charts/open/UTG.png"', self.html)
+        self.assertIn('alt="UTG open raise \u00b7 2.5bb range chart"', self.html)
+        self.assertIn('width="1428" height="1089"', self.html)
+        self.assertIn('id="chart-error"', self.html)
+        self.assertIn('id="retry-btn"', self.html)
+        self.assertIn("Retry", self.html)
+        self.assertIn('id="zoom-out"', self.html)
+        self.assertIn('id="zoom-in"', self.html)
+        self.assertIn('id="zoom-fit"', self.html)
+        self.assertIn('id="zoom-level"', self.html)
+        self.assertIn('id="legend"', self.html)
+        self.assertIn('id="live"', self.html)
+        self.assertIn('aria-live="polite"', self.html)
+        self.assertIn('id="all-spots"', self.html)
+        self.assertIn('id="spot-search"', self.html)
+        self.assertIn('type="search"', self.html)
+        self.assertIn('placeholder="Search spots \u2014 try &quot;BTN 5&quot;"', self.html)
+        self.assertIn('id="close-dialog"', self.html)
+        self.assertIn('<a href="v1/">PlusEV v1</a>', self.html)
+        self.assertIn("GTO Wizard charts \u00b7 6-max 100bb", self.html)
+
+    def test_story_chrome_is_removed(self):
         for s in [
-            "Preflop charts",
-            'id="open-all"',
-            "All spots",
+            'id="start-screen"',
+            'id="story-screen"',
+            'id="chart-screen"',
+            'id="seat-chooser"',
+            "Where are you sitting?",
             'id="story-chapters"',
             'id="breadcrumb"',
+            "story-bar",
             'aria-label="Hand story"',
             'id="next-title"',
             "What happens next",
             "What happened before your turn?",
             'id="next-cards"',
-            'id="live"',
-            'aria-live="polite"',
             'id="pager"',
-            'id="chart-img"',
-            'src="charts/open/UTG.png"',
-            'alt="UTG open raise · 2.5bb range chart"',
-            'width="1428" height="1089"',
-            'id="chart-error"',
-            'id="retry-btn"',
-            "Retry",
-            'id="zoom-out"',
-            'id="zoom-in"',
-            'id="zoom-fit"',
-            'id="zoom-level"',
             'id="prev-btn"',
             'id="next-btn"',
-            'id="all-spots"',
-            'id="spot-search"',
-            'type="search"',
-            'placeholder="Search spots — try &quot;BTN 5&quot;"',
-            'id="close-dialog"',
-            'id="legend"',
-            '<a href="v1/">PlusEV v1</a>',
-        ]:
-            self.assertIn(s, self.html)
-        self.assertIn("GTO Wizard charts · 6-max 100bb", self.html)
-        self.assertNotIn("GTO Wizard charts · 6-max 100bb · v2", self.html)
-        self.assertNotRegex(self.html, r"<script[^>]+src=")
-
-    def test_client_contract(self):
-        for s in [
-            "history.replaceState",
-            "popstate",
-            "hashchange",
-            "'#story/'",
-            "'#start'",
-            "data-seat-choice",
-            "setAttribute('aria-current', 'step')",
+            'id="counter"',
+            "Start over",
             "Everyone folded to you",
-            "Someone opened before you",
-            "Someone opened and someone called",
-            "Pending screenshot",
-            "→ your 4-bet range",
-            "→ your 6-bet jam",
-            "→ your 5-bet range",
-            "After your 5-bet",
-            "6-bet jam is all-in",
-            "After your squeeze",
-            "end of the chart set",
-            "not in this set",
-            "open/",
-            "3bet/",
-            "bb-defend/BB/",
-            "4bet/",
+        ]:
+            with self.subTest(story=s):
+                self.assertNotIn(s, self.html)
+
+    def test_page_is_english_zoomable_and_self_contained(self):
+        self.assertIn('<html lang="en">', self.html)
+        self.assertNotRegex(self.html, r"<script[^>]+src=")
+        self.assertNotRegex(self.html, r'<link[^>]+rel="stylesheet"')
+        viewport = re.search(
+            r'<meta\s+name="viewport"\s+content="([^"]+)"', self.html
+        )
+        self.assertIsNotNone(viewport)
+        content = viewport.group(1)
+        self.assertIn("width=device-width", content)
+        self.assertNotIn("user-scalable=no", content)
+        self.assertNotIn("maximum-scale", content)
+        self.assertNotIn("http://", self.html)
+        self.assertNotIn("https://", self.html)
+
+    def test_client_contract_hooks(self):
+        for s in [
+            "SEATS",
+            "state.hero",
+            "state.rival",
+            "state.third",
+            "state.twoWay",
+            "state.spot",
+            "pickHero",
+            "normalise",
+            "selectSpot",
+            "situations",
+            "twoWay",
+            "history.replaceState",
+            "hashchange",
+            "popstate",
+            "#${state.hero}/${state.spot}",
+            "selectSpot(id)",
+            "aria-pressed",
+            "data-hero",
             "event.key === '['",
             "event.key === ']'",
-            "ArrowLeft",
-            "ArrowRight",
             "event.key === '/'",
+            "event.key === 't'",
             "'Escape'",
+            "dialog.showModal",
             "pointerdown",
             "pointerup",
             "state.zoom !== 'fit'",
             "setZoom('fit'",
             "state.retrying",
-            "aria-pressed",
-            "dialog.showModal",
+            "zoom-out",
+            "zoom-in",
+            "zoom-fit",
+            "situation.status === 'pending'",
+            "Retry",
         ]:
-            self.assertIn(s, self.js)
+            with self.subTest(hook=s):
+                self.assertIn(s, self.js)
 
-    def test_end_notes_are_plain_copy(self):
-        notes = [
-            "After your 5-bet, the next chart is your response to a 6-bet jam. That chart is not in this set yet.",
-            "6-bet jam is all-in. This is the end of the chart set.",
-            "After your squeeze, the next chart faces the opener's 4-bet. That chart is not in this set yet.",
-        ]
-        for note in notes:
-            with self.subTest(note=note):
-                self.assertIn(note, self.js)
-        self.assertNotIn("fromCharCode", self.js)
-        self.assertNotIn("\u2014", self.js)
+    def test_client_drops_story_handlers_and_copy(self):
+        for s in [
+            "'#story/'",
+            "'#start'",
+            "start-screen",
+            "story-screen",
+            "chart-screen",
+            "story-chapters",
+            "breadcrumb",
+            "next-cards",
+            "prev-btn",
+            "next-btn",
+            "What happens next",
+            "Everyone folded to you",
+            "Someone opened before you",
+            "Someone opened and someone called",
+            "After your 5-bet",
+            "6-bet jam is all-in",
+            "After your squeeze",
+            "end of the chart set",
+            "fromCharCode",
+        ]:
+            with self.subTest(removed=s):
+                self.assertNotIn(s, self.js)
+
+    def test_astro_source_has_no_external_requests_or_story_screens(self):
+        for s in [
+            "http://",
+            "https://",
+            'id="start-screen"',
+            'id="story-screen"',
+            'id="next-cards"',
+            'id="pager"',
+        ]:
+            with self.subTest(source=s):
+                self.assertNotIn(s, self.astro)
 
     def test_footer_v1_link_resolves_under_pages_prefix(self):
         m = re.search(
             r'<a href="([^"]+)">PlusEV v1</a>',
-            (ROOT / "web2/src/pages/index.astro").read_text(encoding="utf-8"),
+            self.astro,
         )
         self.assertIsNotNone(m)
         self.assertEqual(

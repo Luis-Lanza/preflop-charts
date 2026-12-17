@@ -1,4 +1,4 @@
-"""Behavioral regression probe for the web2 story navigation client (S2, S3, S5)."""
+"""Behavioral regression probe for the web2 cascade navigation client (S2-S5)."""
 
 import pathlib
 import shutil
@@ -8,19 +8,19 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
-class StoryNavBehaviorTest(unittest.TestCase):
-    def test_story_nav_behavior(self):
+class NavCascadeBehaviorTest(unittest.TestCase):
+    def test_nav_cascade_behavior(self):
         if shutil.which("node") is None:
             self.skipTest("node not available")
         result = subprocess.run(
-            ["node", "tests/story_nav_behavior.mjs"],
+            ["node", "tests/nav_cascade_behavior.mjs"],
             cwd=ROOT,
             capture_output=True,
             text=True,
             timeout=60,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("story_nav_behavior: PASS", result.stdout)
+        self.assertIn("nav_cascade_behavior: PASS", result.stdout)
 
 
 if __name__ == "__main__":

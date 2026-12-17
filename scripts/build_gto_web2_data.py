@@ -402,6 +402,101 @@ def discover_sources(expected_keys: set) -> dict[tuple, pathlib.Path]:
     return sources
 
 
+def build_nav(spots: list[dict]) -> dict:
+    """Precompute the cascade tree the web2 client renders (S3)."""
+    by_id = {spot["id"]: spot for spot in spots}
+
+    def situation(spot_id: str, label: str) -> dict:
+        spot = by_id[spot_id]
+        status = spot["status"]
+        if status == "pending":
+            sub = "Pending screenshot"
+        else:
+            decision = spot["decision"]
+            sub = f"{decision['label']} \u00b7 {decision['size']}"
+        return {"id": spot_id, "label": label, "sub": sub, "status": status}
+
+    def pair_sub(situations: list[dict]) -> str:
+        ready = sum(1 for item in situations if item["status"] == "ready")
+        pending = len(situations) - ready
+        if pending == 0:
+            return f"{ready} charts"
+        chart_word = "chart" if ready == 1 else "charts"
+        return f"{ready} {chart_word} \u00b7 {pending} pending"
+
+    nav: dict = {}
+    for hero in SEATS:
+        solo_spot = by_id.get(f"open/{hero}")
+        solo = None
+        if solo_spot is not None:
+            status = solo_spot["status"]
+            decision = solo_spot["decision"]
+            sub = (
+                "Pending screenshot"
+                if status == "pending"
+                else f"{decision['label']} \u00b7 {decision['size']}"
+            )
+            solo = {
+                "id": solo_spot["id"],
+                "label": decision["label"],
+                "sub": sub,
+                "status": status,
+            }
+
+        pairs: list[dict] = []
+        for rival in SEATS[: SEAT_INDEX[hero]]:
+            first_id = (
+                f"bb-defend/BB/{rival}"
+                if hero == "BB"
+                else f"3bet/{hero}/{rival}"
+            )
+            situations = [
+                situation(first_id, "Rival opens"),
+                situation(f"5bet/{hero}/{rival}", "Rival 4-bets"),
+            ]
+            pairs.append(
+                {
+                    "rival": rival,
+                    "label": rival.upper(),
+                    "side": "before",
+                    "sub": pair_sub(situations),
+                    "situations": situations,
+                }
+            )
+        for rival in SEATS[SEAT_INDEX[hero] + 1 :]:
+            situations = [
+                situation(f"4bet/{hero}/{rival}", "Rival 3-bets"),
+                situation(f"6bet/{hero}/{rival}", "Rival 5-bets"),
+            ]
+            pairs.append(
+                {
+                    "rival": rival,
+                    "label": rival.upper(),
+                    "side": "after",
+                    "sub": pair_sub(situations),
+                    "situations": situations,
+                }
+            )
+
+        triples: list[dict] = []
+        earlier = SEATS[: SEAT_INDEX[hero]]
+        for index, opener in enumerate(earlier):
+            for third in earlier[index + 1 :]:
+                triples.append(
+                    {
+                        "opener": opener,
+                        "third": third,
+                        "situations": [
+                            situation(f"squeeze/{hero}/{opener}/{third}", "Squeeze")
+                        ],
+                    }
+                )
+
+        nav[hero] = {"solo": solo, "pairs": pairs, "triples": triples}
+
+    return nav
+
+
 def main() -> int:
     definitions = build_definitions()
     expected_keys = {(d["family"], d["hero"], tuple(d["rivals"])) for d in definitions}
@@ -455,6 +550,7 @@ def main() -> int:
         },
         "families": FAMILIES,
         "spots": spots,
+        "nav": build_nav(spots),
     }
 
     DATA_OUT.parent.mkdir(parents=True, exist_ok=True)

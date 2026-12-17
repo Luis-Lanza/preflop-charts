@@ -8,22 +8,16 @@ const meta = payload.meta;
 const dot = ' \u00b7 ';
 const subtitle = `${meta.format}${dot}${meta.source} charts`;
 const footerLine = ['GTO Wizard charts', '6-max 100bb'].join(dot);
+const hintLine = ['Keys: 1-6 seat', '[ ] situation', 't two players before you'].join(dot);
 
 const seatOrder = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
+const defaultSeat = 'UTG';
 const firstSpot =
-  payload.spots.find((spot) => spot.status === 'ready') ?? payload.spots[0];
+  payload.spots.find((spot) => spot.id === 'open/UTG' && spot.status === 'ready') ??
+  payload.spots.find((spot) => spot.status === 'ready') ??
+  payload.spots[0];
 const firstFamily =
   payload.families.find((family) => family.id === firstSpot.family) ?? payload.families[0];
-const firstGroupReady = payload.spots.filter(
-  (spot) =>
-    spot.status === 'ready' &&
-    spot.family === firstSpot.family &&
-    spot.hero === firstSpot.hero
-);
-const firstIndex = Math.max(
-  firstGroupReady.findIndex((spot) => spot.id === firstSpot.id),
-  0
-);
 ---
 
 <!doctype html>
@@ -36,7 +30,7 @@ const firstIndex = Math.max(
     <title>Preflop charts — GTO Wizard 6-max 100bb</title>
     <meta
       name="description"
-      content="GTO Wizard 6-max 100bb preflop range charts told as a step-by-step hand story, with zoom, action history, legend and spot search."
+      content={`Interactive ${meta.spots}-spot GTO Wizard preflop chart library for 6-max cash at 100 big blinds, with seat, rival and situation navigation.`}
     />
     <style is:inline set:html={appCss} />
   </head>
@@ -56,184 +50,123 @@ const firstIndex = Math.max(
         >
           All spots
         </button>
+        <nav class="positions" aria-label="Your position">
+          {seatOrder.map((seat, index) => (
+            <button
+              type="button"
+              class="pos"
+              data-hero={seat}
+              aria-pressed={seat === defaultSeat ? 'true' : 'false'}
+            >
+              <span class="pos-key">{index + 1}</span>
+              {seat}
+            </button>
+          ))}
+        </nav>
       </header>
 
+      <div class="cascade" id="nav">
+        <nav
+          class="controls"
+          id="cascade"
+          aria-label="Your seat, who is in the hand, and the situation"
+        ></nav>
+        <p class="hint" id="hint">{hintLine}</p>
+      </div>
+
       <main id="main">
-        <section
-          class="screen start-screen"
-          id="start-screen"
-          aria-labelledby="start-title"
-        >
-          <div class="screen-panel">
-            <h2 class="screen-title" id="start-title" tabindex="-1">
-              Where are you sitting?
+        <section class="chart-panel" aria-labelledby="spot-title">
+          <div class="chart-head">
+            <h2 class="spot-title" id="spot-title" tabindex="-1">
+              {firstSpot.title}
             </h2>
-            <div
-              class="seat-grid"
-              id="seat-chooser"
-              role="group"
-              aria-label="Your seat"
+            <ol
+              class="history"
+              id="history"
+              aria-label="Action history"
+              hidden={firstSpot.history.length === 0}
             >
-              {seatOrder.map((seat) => (
-                <button
-                  type="button"
-                  class="btn seat-btn"
-                  data-seat-choice={seat}
-                >
-                  {seat}
-                </button>
+              {firstSpot.history.map((step) => (
+                <li class={step.hero ? 'step is-hero' : 'step'}>
+                  <span class="step-seat">{step.seat}</span>{' '}
+                  <span class="step-act">{step.action}</span>{' '}
+                  <span class="step-size">{step.size}</span>
+                  {step.hero && <span class="step-you"> (you)</span>}
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
-
-        <section
-          class="screen story-screen"
-          id="story-screen"
-          aria-labelledby="story-title"
-          hidden
-        >
-          <div class="screen-head">
-            <h2 class="screen-title" id="story-title" tabindex="-1"></h2>
-            <a class="btn start-over" href="#start">Start over</a>
-          </div>
-          <h3 class="section-title">What happened before your turn?</h3>
-          <div class="chapters" id="story-chapters"></div>
-        </section>
-
-        <section
-          class="screen chart-screen"
-          id="chart-screen"
-          aria-label="Range chart"
-          hidden
-        >
-          <div class="story-bar">
-            <nav
-              class="breadcrumb"
-              id="breadcrumb"
-              aria-label="Hand story"
-            ></nav>
-            <a class="btn start-over" href="#start">Start over</a>
+            </ol>
+            <p class="decision">
+              <span class="decision-label">Your decision:</span>{' '}
+              <strong id="decision-value">
+                {`${firstSpot.decision.label} ${firstSpot.decision.size}`}
+              </strong>
+            </p>
           </div>
 
-          <div class="chart-panel">
-            <div class="chart-head">
-              <h2 class="spot-title" id="spot-title" tabindex="-1">
-                {firstSpot.title}
-              </h2>
-              <ol
-                class="history"
-                id="history"
-                aria-label="Action history"
-                hidden={firstSpot.history.length === 0}
-              >
-                {firstSpot.history.map((step) => (
-                  <li class:list={['step', { 'is-hero': step.hero }]}>
-                    <span class="step-seat">{step.seat}</span>{' '}
-                    <span class="step-act">{step.action}</span>{' '}
-                    <span class="step-size">{step.size}</span>
-                    {step.hero && <span class="sr-only"> (you)</span>}
-                  </li>
-                ))}
-              </ol>
-              <p class="decision">
-                <span class="decision-label">Your decision:</span>{' '}
-                <strong id="decision-value">
-                  {`${firstSpot.decision.label} ${firstSpot.decision.size}`}
-                </strong>
-              </p>
+          <div class="viewport" id="viewport" data-zoom="fit">
+            <img
+              class="chart-img"
+              id="chart-img"
+              src={firstSpot.image}
+              width={firstSpot.width}
+              height={firstSpot.height}
+              alt={`${firstSpot.title} range chart`}
+              draggable="false"
+              decoding="async"
+            />
+            <div class="chart-error" id="chart-error" hidden>
+              <p>This chart image didn't load.</p>
+              <button type="button" class="btn" id="retry-btn">Retry</button>
             </div>
+          </div>
 
-            <div class="viewport" id="viewport" data-zoom="fit">
-              <img
-                class="chart-img"
-                id="chart-img"
-                src={firstSpot.image}
-                width={firstSpot.width}
-                height={firstSpot.height}
-                alt={`${firstSpot.title} range chart`}
-                draggable="false"
-                decoding="async"
-              />
-              <div class="chart-error" id="chart-error" hidden>
-                <p>This chart image didn't load.</p>
-                <button type="button" class="btn" id="retry-btn">Retry</button>
-              </div>
-            </div>
-
-            <div class="controls-bar">
-              <div class="zoom-group" role="group" aria-label="Chart zoom">
-                <button
-                  type="button"
-                  class="btn icon-btn"
-                  id="zoom-out"
-                  aria-label="Zoom out"
-                  disabled
-                >
-                  −
-                </button>
-                <span class="zoom-level" id="zoom-level" aria-live="polite">Fit</span>
-                <button
-                  type="button"
-                  class="btn icon-btn"
-                  id="zoom-in"
-                  aria-label="Zoom in"
-                >
-                  +
-                </button>
-                <button
-                  type="button"
-                  class="btn"
-                  id="zoom-fit"
-                  aria-label="Fit chart to width"
-                  disabled
-                >
-                  Reset
-                </button>
-              </div>
-            </div>
-
-            <div class="legend-block">
-              <ul class="legend" id="legend" aria-label="Chart legend">
-                {firstFamily.legend.map((entry) => (
-                  <li>
-                    <span
-                      class="swatch"
-                      data-key={entry.key}
-                      style={`--swatch: ${entry.color}`}
-                      aria-hidden="true"
-                    ></span>
-                    <span>{entry.label}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div class="pager" id="pager" hidden={firstGroupReady.length <= 1}>
+          <div class="controls-bar">
+            <div class="zoom-group" role="group" aria-label="Chart zoom">
               <button
                 type="button"
-                class="btn"
-                id="prev-btn"
-                disabled={firstGroupReady.length <= 1}
+                class="btn icon-btn"
+                id="zoom-out"
+                aria-label="Zoom out"
+                disabled
               >
-                Previous
+                −
               </button>
-              <span class="counter" id="counter">{`${firstIndex + 1} / ${firstGroupReady.length}`}</span>
+              <span class="zoom-level" id="zoom-level" aria-live="polite">Fit</span>
+              <button
+                type="button"
+                class="btn icon-btn"
+                id="zoom-in"
+                aria-label="Zoom in"
+              >
+                +
+              </button>
               <button
                 type="button"
                 class="btn"
-                id="next-btn"
-                disabled={firstGroupReady.length <= 1}
+                id="zoom-fit"
+                aria-label="Fit chart to width"
+                disabled
               >
-                Next
+                Reset
               </button>
             </div>
           </div>
 
-          <section class="next-panel" aria-labelledby="next-title">
-            <h3 class="section-title" id="next-title">What happens next</h3>
-            <div class="next-cards" id="next-cards"></div>
-          </section>
+          <div class="legend-block">
+            <ul class="legend" id="legend" aria-label="Chart legend">
+              {firstFamily.legend.map((entry) => (
+                <li>
+                  <span
+                    class="swatch"
+                    data-key={entry.key}
+                    style={`--swatch: ${entry.color}`}
+                    aria-hidden="true"
+                  ></span>
+                  <span>{entry.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       </main>
 
