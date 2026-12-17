@@ -1,0 +1,3042 @@
+{
+  "meta": {
+    "format": "6-max cash · 100bb",
+    "source": "GTO Wizard",
+    "charts": 76,
+    "spots": 85,
+    "pending": 9
+  },
+  "families": [
+    {
+      "id": "open",
+      "label": "Open",
+      "action": "Open raise",
+      "legend": [
+        {
+          "key": "raise",
+          "label": "Open raise",
+          "color": "#f03c3c"
+        },
+        {
+          "key": "fold",
+          "label": "Fold",
+          "color": "#3d7cb8"
+        }
+      ],
+      "rivalLabels": []
+    },
+    {
+      "id": "bb-defend",
+      "label": "BB vs open",
+      "action": "3-bet",
+      "legend": [
+        {
+          "key": "raise",
+          "label": "3-bet",
+          "color": "#f03c3c"
+        },
+        {
+          "key": "call",
+          "label": "Call",
+          "color": "#5ab966"
+        },
+        {
+          "key": "fold",
+          "label": "Fold",
+          "color": "#3d7cb8"
+        }
+      ],
+      "rivalLabels": [
+        "vs"
+      ]
+    },
+    {
+      "id": "3bet",
+      "label": "3-bet",
+      "action": "3-bet",
+      "legend": [
+        {
+          "key": "raise",
+          "label": "3-bet",
+          "color": "#f03c3c"
+        },
+        {
+          "key": "call",
+          "label": "Call",
+          "color": "#5ab966"
+        },
+        {
+          "key": "fold",
+          "label": "Fold",
+          "color": "#3d7cb8"
+        }
+      ],
+      "rivalLabels": [
+        "vs"
+      ]
+    },
+    {
+      "id": "4bet",
+      "label": "4-bet",
+      "action": "4-bet",
+      "legend": [
+        {
+          "key": "raise",
+          "label": "4-bet",
+          "color": "#f03c3c"
+        },
+        {
+          "key": "call",
+          "label": "Call",
+          "color": "#5ab966"
+        },
+        {
+          "key": "fold",
+          "label": "Fold",
+          "color": "#3d7cb8"
+        },
+        {
+          "key": "void",
+          "label": "Never opened",
+          "color": "#1e1e1e"
+        }
+      ],
+      "rivalLabels": [
+        "vs"
+      ]
+    },
+    {
+      "id": "5bet",
+      "label": "5-bet",
+      "action": "5-bet",
+      "legend": [
+        {
+          "key": "raise",
+          "label": "5-bet",
+          "color": "#f03c3c"
+        },
+        {
+          "key": "call",
+          "label": "Call",
+          "color": "#5ab966"
+        },
+        {
+          "key": "fold",
+          "label": "Fold",
+          "color": "#3d7cb8"
+        },
+        {
+          "key": "void",
+          "label": "Never 3-bet",
+          "color": "#1e1e1e"
+        }
+      ],
+      "rivalLabels": [
+        "vs"
+      ]
+    },
+    {
+      "id": "6bet",
+      "label": "6-bet jam",
+      "action": "6-bet jam",
+      "legend": [
+        {
+          "key": "raise",
+          "label": "6-bet jam",
+          "color": "#f03c3c"
+        },
+        {
+          "key": "call",
+          "label": "Call",
+          "color": "#5ab966"
+        },
+        {
+          "key": "fold",
+          "label": "Fold",
+          "color": "#3d7cb8"
+        },
+        {
+          "key": "void",
+          "label": "Never 4-bet",
+          "color": "#1e1e1e"
+        }
+      ],
+      "rivalLabels": [
+        "vs"
+      ]
+    },
+    {
+      "id": "squeeze",
+      "label": "Squeeze",
+      "action": "Squeeze",
+      "legend": [
+        {
+          "key": "raise",
+          "label": "Squeeze",
+          "color": "#f03c3c"
+        },
+        {
+          "key": "call",
+          "label": "Call",
+          "color": "#5ab966"
+        },
+        {
+          "key": "fold",
+          "label": "Fold",
+          "color": "#3d7cb8"
+        }
+      ],
+      "rivalLabels": [
+        "Opener",
+        "Caller"
+      ]
+    }
+  ],
+  "spots": [
+    {
+      "id": "open/UTG",
+      "family": "open",
+      "hero": "UTG",
+      "rivals": [],
+      "title": "UTG open raise · 2.5bb",
+      "sizing": "2.5bb",
+      "history": [],
+      "decision": {
+        "label": "Open raise",
+        "size": "2.5bb"
+      },
+      "image": "charts/open/UTG.png",
+      "width": 1428,
+      "height": 1089,
+      "status": "ready"
+    },
+    {
+      "id": "open/HJ",
+      "family": "open",
+      "hero": "HJ",
+      "rivals": [],
+      "title": "HJ open raise · 2.5bb",
+      "sizing": "2.5bb",
+      "history": [],
+      "decision": {
+        "label": "Open raise",
+        "size": "2.5bb"
+      },
+      "image": "charts/open/HJ.png",
+      "width": 1434,
+      "height": 1090,
+      "status": "ready"
+    },
+    {
+      "id": "open/CO",
+      "family": "open",
+      "hero": "CO",
+      "rivals": [],
+      "title": "CO open raise · 2.5bb",
+      "sizing": "2.5bb",
+      "history": [],
+      "decision": {
+        "label": "Open raise",
+        "size": "2.5bb"
+      },
+      "image": "charts/open/CO.png",
+      "width": 1430,
+      "height": 1091,
+      "status": "ready"
+    },
+    {
+      "id": "open/BTN",
+      "family": "open",
+      "hero": "BTN",
+      "rivals": [],
+      "title": "BTN open raise · 2.5bb",
+      "sizing": "2.5bb",
+      "history": [],
+      "decision": {
+        "label": "Open raise",
+        "size": "2.5bb"
+      },
+      "image": "charts/open/BTN.png",
+      "width": 1433,
+      "height": 1085,
+      "status": "ready"
+    },
+    {
+      "id": "open/SB",
+      "family": "open",
+      "hero": "SB",
+      "rivals": [],
+      "title": "SB open raise · 3.5bb",
+      "sizing": "3.5bb",
+      "history": [],
+      "decision": {
+        "label": "Open raise",
+        "size": "3.5bb"
+      },
+      "image": "charts/open/SB.png",
+      "width": 1429,
+      "height": 1086,
+      "status": "ready"
+    },
+    {
+      "id": "bb-defend/BB/UTG",
+      "family": "bb-defend",
+      "hero": "BB",
+      "rivals": [
+        "UTG"
+      ],
+      "title": "BB vs UTG open · 3-bet 11bb",
+      "sizing": "11bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "11bb"
+      },
+      "image": "charts/bb-defend/BB/UTG.png",
+      "width": 1428,
+      "height": 1079,
+      "status": "ready"
+    },
+    {
+      "id": "bb-defend/BB/HJ",
+      "family": "bb-defend",
+      "hero": "BB",
+      "rivals": [
+        "HJ"
+      ],
+      "title": "BB vs HJ open · 3-bet 11bb",
+      "sizing": "11bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "11bb"
+      },
+      "image": "charts/bb-defend/BB/HJ.png",
+      "width": 1429,
+      "height": 1083,
+      "status": "ready"
+    },
+    {
+      "id": "bb-defend/BB/CO",
+      "family": "bb-defend",
+      "hero": "BB",
+      "rivals": [
+        "CO"
+      ],
+      "title": "BB vs CO open · 3-bet 11bb",
+      "sizing": "11bb",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "11bb"
+      },
+      "image": "charts/bb-defend/BB/CO.png",
+      "width": 1425,
+      "height": 1084,
+      "status": "ready"
+    },
+    {
+      "id": "bb-defend/BB/BTN",
+      "family": "bb-defend",
+      "hero": "BB",
+      "rivals": [
+        "BTN"
+      ],
+      "title": "BB vs BTN open · 3-bet 11bb",
+      "sizing": "11bb",
+      "history": [
+        {
+          "seat": "BTN",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "11bb"
+      },
+      "image": "charts/bb-defend/BB/BTN.png",
+      "width": 1434,
+      "height": 1085,
+      "status": "ready"
+    },
+    {
+      "id": "bb-defend/BB/SB",
+      "family": "bb-defend",
+      "hero": "BB",
+      "rivals": [
+        "SB"
+      ],
+      "title": "BB vs SB open · 3-bet 11bb",
+      "sizing": "11bb",
+      "history": [
+        {
+          "seat": "SB",
+          "action": "opens",
+          "size": "3.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "11bb"
+      },
+      "image": "charts/bb-defend/BB/SB.png",
+      "width": 1424,
+      "height": 1079,
+      "status": "ready"
+    },
+    {
+      "id": "3bet/HJ/UTG",
+      "family": "3bet",
+      "hero": "HJ",
+      "rivals": [
+        "UTG"
+      ],
+      "title": "HJ 3-bet vs UTG open · 7.5bb",
+      "sizing": "7.5bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "7.5bb"
+      },
+      "image": "charts/3bet/HJ/UTG.png",
+      "width": 1429,
+      "height": 1080,
+      "status": "ready"
+    },
+    {
+      "id": "3bet/CO/UTG",
+      "family": "3bet",
+      "hero": "CO",
+      "rivals": [
+        "UTG"
+      ],
+      "title": "CO 3-bet vs UTG open · 7.5bb",
+      "sizing": "7.5bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "7.5bb"
+      },
+      "image": "charts/3bet/CO/UTG.png",
+      "width": 1424,
+      "height": 1088,
+      "status": "ready"
+    },
+    {
+      "id": "3bet/CO/HJ",
+      "family": "3bet",
+      "hero": "CO",
+      "rivals": [
+        "HJ"
+      ],
+      "title": "CO 3-bet vs HJ open · 7.5bb",
+      "sizing": "7.5bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "7.5bb"
+      },
+      "image": "charts/3bet/CO/HJ.png",
+      "width": 1573,
+      "height": 1086,
+      "status": "ready"
+    },
+    {
+      "id": "3bet/BTN/UTG",
+      "family": "3bet",
+      "hero": "BTN",
+      "rivals": [
+        "UTG"
+      ],
+      "title": "BTN 3-bet vs UTG open · 7.5bb",
+      "sizing": "7.5bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "7.5bb"
+      },
+      "image": "charts/3bet/BTN/UTG.png",
+      "width": 1420,
+      "height": 1073,
+      "status": "ready"
+    },
+    {
+      "id": "3bet/BTN/HJ",
+      "family": "3bet",
+      "hero": "BTN",
+      "rivals": [
+        "HJ"
+      ],
+      "title": "BTN 3-bet vs HJ open · 7.5bb",
+      "sizing": "7.5bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "7.5bb"
+      },
+      "image": "charts/3bet/BTN/HJ.png",
+      "width": 1576,
+      "height": 1085,
+      "status": "ready"
+    },
+    {
+      "id": "3bet/BTN/CO",
+      "family": "3bet",
+      "hero": "BTN",
+      "rivals": [
+        "CO"
+      ],
+      "title": "BTN 3-bet vs CO open · 7.5bb",
+      "sizing": "7.5bb",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "7.5bb"
+      },
+      "image": "charts/3bet/BTN/CO.png",
+      "width": 1565,
+      "height": 1079,
+      "status": "ready"
+    },
+    {
+      "id": "3bet/SB/UTG",
+      "family": "3bet",
+      "hero": "SB",
+      "rivals": [
+        "UTG"
+      ],
+      "title": "SB 3-bet vs UTG open · 10bb",
+      "sizing": "10bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "10bb"
+      },
+      "image": "charts/3bet/SB/UTG.png",
+      "width": 1433,
+      "height": 1089,
+      "status": "ready"
+    },
+    {
+      "id": "3bet/SB/HJ",
+      "family": "3bet",
+      "hero": "SB",
+      "rivals": [
+        "HJ"
+      ],
+      "title": "SB 3-bet vs HJ open · 10bb",
+      "sizing": "10bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "10bb"
+      },
+      "image": "charts/3bet/SB/HJ.png",
+      "width": 1574,
+      "height": 1083,
+      "status": "ready"
+    },
+    {
+      "id": "3bet/SB/CO",
+      "family": "3bet",
+      "hero": "SB",
+      "rivals": [
+        "CO"
+      ],
+      "title": "SB 3-bet vs CO open · 10bb",
+      "sizing": "10bb",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "10bb"
+      },
+      "image": "charts/3bet/SB/CO.png",
+      "width": 1576,
+      "height": 1081,
+      "status": "ready"
+    },
+    {
+      "id": "3bet/SB/BTN",
+      "family": "3bet",
+      "hero": "SB",
+      "rivals": [
+        "BTN"
+      ],
+      "title": "SB 3-bet vs BTN open · 10bb",
+      "sizing": "10bb",
+      "history": [
+        {
+          "seat": "BTN",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "3-bet",
+        "size": "10bb"
+      },
+      "image": "charts/3bet/SB/BTN.png",
+      "width": 1576,
+      "height": 1078,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/UTG/HJ",
+      "family": "4bet",
+      "hero": "UTG",
+      "rivals": [
+        "HJ"
+      ],
+      "title": "UTG 4-bet vs HJ 3-bet · 21bb",
+      "sizing": "21bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "HJ",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "21bb"
+      },
+      "image": "charts/4bet/UTG/HJ.png",
+      "width": 1432,
+      "height": 1086,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/UTG/CO",
+      "family": "4bet",
+      "hero": "UTG",
+      "rivals": [
+        "CO"
+      ],
+      "title": "UTG 4-bet vs CO 3-bet · 21bb",
+      "sizing": "21bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "CO",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "21bb"
+      },
+      "image": "charts/4bet/UTG/CO.png",
+      "width": 1435,
+      "height": 1078,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/UTG/BTN",
+      "family": "4bet",
+      "hero": "UTG",
+      "rivals": [
+        "BTN"
+      ],
+      "title": "UTG 4-bet vs BTN 3-bet · 21bb",
+      "sizing": "21bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BTN",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "21bb"
+      },
+      "image": "charts/4bet/UTG/BTN.png",
+      "width": 1436,
+      "height": 1083,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/UTG/SB",
+      "family": "4bet",
+      "hero": "UTG",
+      "rivals": [
+        "SB"
+      ],
+      "title": "UTG 4-bet vs SB 3-bet · 23bb",
+      "sizing": "23bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "3-bets",
+          "size": "10bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "23bb"
+      },
+      "image": "charts/4bet/UTG/SB.png",
+      "width": 1438,
+      "height": 1093,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/UTG/BB",
+      "family": "4bet",
+      "hero": "UTG",
+      "rivals": [
+        "BB"
+      ],
+      "title": "UTG 4-bet vs BB 3-bet · 25bb",
+      "sizing": "25bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "25bb"
+      },
+      "image": "charts/4bet/UTG/BB.png",
+      "width": 1434,
+      "height": 1076,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/HJ/CO",
+      "family": "4bet",
+      "hero": "HJ",
+      "rivals": [
+        "CO"
+      ],
+      "title": "HJ 4-bet vs CO 3-bet · 21bb",
+      "sizing": "21bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "CO",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "21bb"
+      },
+      "image": "charts/4bet/HJ/CO.png",
+      "width": 1434,
+      "height": 1091,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/HJ/BTN",
+      "family": "4bet",
+      "hero": "HJ",
+      "rivals": [
+        "BTN"
+      ],
+      "title": "HJ 4-bet vs BTN 3-bet · 21bb",
+      "sizing": "21bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BTN",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "21bb"
+      },
+      "image": "charts/4bet/HJ/BTN.png",
+      "width": 1432,
+      "height": 1087,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/HJ/SB",
+      "family": "4bet",
+      "hero": "HJ",
+      "rivals": [
+        "SB"
+      ],
+      "title": "HJ 4-bet vs SB 3-bet · 23bb",
+      "sizing": "23bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "3-bets",
+          "size": "10bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "23bb"
+      },
+      "image": "charts/4bet/HJ/SB.png",
+      "width": 1430,
+      "height": 1089,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/HJ/BB",
+      "family": "4bet",
+      "hero": "HJ",
+      "rivals": [
+        "BB"
+      ],
+      "title": "HJ 4-bet vs BB 3-bet · 25bb",
+      "sizing": "25bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "25bb"
+      },
+      "image": "charts/4bet/HJ/BB.png",
+      "width": 1437,
+      "height": 1083,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/CO/BTN",
+      "family": "4bet",
+      "hero": "CO",
+      "rivals": [
+        "BTN"
+      ],
+      "title": "CO 4-bet vs BTN 3-bet · 21bb",
+      "sizing": "21bb",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BTN",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "21bb"
+      },
+      "image": "charts/4bet/CO/BTN.png",
+      "width": 1579,
+      "height": 1087,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/CO/SB",
+      "family": "4bet",
+      "hero": "CO",
+      "rivals": [
+        "SB"
+      ],
+      "title": "CO 4-bet vs SB 3-bet · 23bb",
+      "sizing": "23bb",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "3-bets",
+          "size": "10bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "23bb"
+      },
+      "image": "charts/4bet/CO/SB.png",
+      "width": 1582,
+      "height": 1084,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/CO/BB",
+      "family": "4bet",
+      "hero": "CO",
+      "rivals": [
+        "BB"
+      ],
+      "title": "CO 4-bet vs BB 3-bet · 25bb",
+      "sizing": "25bb",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "25bb"
+      },
+      "image": "charts/4bet/CO/BB.png",
+      "width": 1583,
+      "height": 1083,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/BTN/SB",
+      "family": "4bet",
+      "hero": "BTN",
+      "rivals": [
+        "SB"
+      ],
+      "title": "BTN 4-bet vs SB 3-bet · 23bb",
+      "sizing": "23bb",
+      "history": [
+        {
+          "seat": "BTN",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "3-bets",
+          "size": "10bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "23bb"
+      },
+      "image": "charts/4bet/BTN/SB.png",
+      "width": 1575,
+      "height": 1087,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/BTN/BB",
+      "family": "4bet",
+      "hero": "BTN",
+      "rivals": [
+        "BB"
+      ],
+      "title": "BTN 4-bet vs BB 3-bet · 25bb",
+      "sizing": "25bb",
+      "history": [
+        {
+          "seat": "BTN",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "25bb"
+      },
+      "image": "charts/4bet/BTN/BB.png",
+      "width": 1583,
+      "height": 1086,
+      "status": "ready"
+    },
+    {
+      "id": "4bet/SB/BB",
+      "family": "4bet",
+      "hero": "SB",
+      "rivals": [
+        "BB"
+      ],
+      "title": "SB 4-bet vs BB 3-bet · 25bb",
+      "sizing": "25bb",
+      "history": [
+        {
+          "seat": "SB",
+          "action": "opens",
+          "size": "3.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "4-bet",
+        "size": "25bb"
+      },
+      "image": "charts/4bet/SB/BB.png",
+      "width": 1585,
+      "height": 1089,
+      "status": "ready"
+    },
+    {
+      "id": "5bet/HJ/UTG",
+      "family": "5bet",
+      "hero": "HJ",
+      "rivals": [
+        "UTG"
+      ],
+      "title": "HJ 5-bet vs UTG 4-bet · 40bb",
+      "sizing": "40bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "HJ",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": true
+        },
+        {
+          "seat": "UTG",
+          "action": "4-bets",
+          "size": "21bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "40bb"
+      },
+      "image": "charts/5bet/HJ/UTG.png",
+      "width": 1587,
+      "height": 1090,
+      "status": "ready"
+    },
+    {
+      "id": "5bet/CO/UTG",
+      "family": "5bet",
+      "hero": "CO",
+      "rivals": [
+        "UTG"
+      ],
+      "title": "CO 5-bet vs UTG 4-bet · 43bb",
+      "sizing": "43bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "CO",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": true
+        },
+        {
+          "seat": "UTG",
+          "action": "4-bets",
+          "size": "21bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "43bb"
+      },
+      "image": "charts/5bet/CO/UTG.png",
+      "width": 1580,
+      "height": 1086,
+      "status": "ready"
+    },
+    {
+      "id": "5bet/CO/HJ",
+      "family": "5bet",
+      "hero": "CO",
+      "rivals": [
+        "HJ"
+      ],
+      "title": "CO 5-bet vs HJ 4-bet · 43bb",
+      "sizing": "43bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "CO",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": true
+        },
+        {
+          "seat": "HJ",
+          "action": "4-bets",
+          "size": "21bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "43bb"
+      },
+      "image": "charts/5bet/CO/HJ.png",
+      "width": 1580,
+      "height": 1096,
+      "status": "ready"
+    },
+    {
+      "id": "5bet/BTN/UTG",
+      "family": "5bet",
+      "hero": "BTN",
+      "rivals": [
+        "UTG"
+      ],
+      "title": "BTN 5-bet vs UTG 4-bet · 46bb",
+      "sizing": "46bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BTN",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": true
+        },
+        {
+          "seat": "UTG",
+          "action": "4-bets",
+          "size": "21bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "46bb"
+      },
+      "image": "charts/5bet/BTN/UTG.png",
+      "width": 1583,
+      "height": 1076,
+      "status": "ready"
+    },
+    {
+      "id": "5bet/BTN/HJ",
+      "family": "5bet",
+      "hero": "BTN",
+      "rivals": [
+        "HJ"
+      ],
+      "title": "BTN 5-bet vs HJ 4-bet · 46bb",
+      "sizing": "46bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BTN",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": true
+        },
+        {
+          "seat": "HJ",
+          "action": "4-bets",
+          "size": "21bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "46bb"
+      },
+      "image": "charts/5bet/BTN/HJ.png",
+      "width": 1586,
+      "height": 1090,
+      "status": "ready"
+    },
+    {
+      "id": "5bet/BTN/CO",
+      "family": "5bet",
+      "hero": "BTN",
+      "rivals": [
+        "CO"
+      ],
+      "title": "BTN 5-bet vs CO 4-bet · 46bb",
+      "sizing": "46bb",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BTN",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": true
+        },
+        {
+          "seat": "CO",
+          "action": "4-bets",
+          "size": "21bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "46bb"
+      },
+      "image": "charts/5bet/BTN/CO.png",
+      "width": 1577,
+      "height": 1087,
+      "status": "ready"
+    },
+    {
+      "id": "5bet/SB/UTG",
+      "family": "5bet",
+      "hero": "SB",
+      "rivals": [
+        "UTG"
+      ],
+      "title": "SB 5-bet vs UTG 4-bet · 48.5bb",
+      "sizing": "48.5bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "SB",
+          "action": "3-bets",
+          "size": "10bb",
+          "hero": true
+        },
+        {
+          "seat": "UTG",
+          "action": "4-bets",
+          "size": "23bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "48.5bb"
+      },
+      "image": "charts/5bet/SB/UTG.png",
+      "width": 1590,
+      "height": 1095,
+      "status": "ready"
+    },
+    {
+      "id": "5bet/SB/HJ",
+      "family": "5bet",
+      "hero": "SB",
+      "rivals": [
+        "HJ"
+      ],
+      "title": "SB 5-bet vs HJ 4-bet · 48.5bb",
+      "sizing": "48.5bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "SB",
+          "action": "3-bets",
+          "size": "10bb",
+          "hero": true
+        },
+        {
+          "seat": "HJ",
+          "action": "4-bets",
+          "size": "23bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "48.5bb"
+      },
+      "image": "charts/5bet/SB/HJ.png",
+      "width": 1584,
+      "height": 1089,
+      "status": "ready"
+    },
+    {
+      "id": "5bet/SB/CO",
+      "family": "5bet",
+      "hero": "SB",
+      "rivals": [
+        "CO"
+      ],
+      "title": "SB 5-bet vs CO 4-bet · 48.5bb",
+      "sizing": "48.5bb",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "SB",
+          "action": "3-bets",
+          "size": "10bb",
+          "hero": true
+        },
+        {
+          "seat": "CO",
+          "action": "4-bets",
+          "size": "23bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "48.5bb"
+      },
+      "image": "charts/5bet/SB/CO.png",
+      "width": 1581,
+      "height": 1089,
+      "status": "ready"
+    },
+    {
+      "id": "5bet/SB/BTN",
+      "family": "5bet",
+      "hero": "SB",
+      "rivals": [
+        "BTN"
+      ],
+      "title": "SB 5-bet vs BTN 4-bet · 48.5bb",
+      "sizing": "48.5bb",
+      "history": [
+        {
+          "seat": "BTN",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "SB",
+          "action": "3-bets",
+          "size": "10bb",
+          "hero": true
+        },
+        {
+          "seat": "BTN",
+          "action": "4-bets",
+          "size": "23bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "48.5bb"
+      },
+      "image": null,
+      "width": null,
+      "height": null,
+      "status": "pending"
+    },
+    {
+      "id": "5bet/BB/UTG",
+      "family": "5bet",
+      "hero": "BB",
+      "rivals": [
+        "UTG"
+      ],
+      "title": "BB 5-bet vs UTG 4-bet · 53.5bb",
+      "sizing": "53.5bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": true
+        },
+        {
+          "seat": "UTG",
+          "action": "4-bets",
+          "size": "25bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "53.5bb"
+      },
+      "image": "charts/5bet/BB/UTG.png",
+      "width": 1588,
+      "height": 1085,
+      "status": "ready"
+    },
+    {
+      "id": "5bet/BB/HJ",
+      "family": "5bet",
+      "hero": "BB",
+      "rivals": [
+        "HJ"
+      ],
+      "title": "BB 5-bet vs HJ 4-bet · 53.5bb",
+      "sizing": "53.5bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": true
+        },
+        {
+          "seat": "HJ",
+          "action": "4-bets",
+          "size": "25bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "53.5bb"
+      },
+      "image": "charts/5bet/BB/HJ.png",
+      "width": 1586,
+      "height": 1088,
+      "status": "ready"
+    },
+    {
+      "id": "5bet/BB/CO",
+      "family": "5bet",
+      "hero": "BB",
+      "rivals": [
+        "CO"
+      ],
+      "title": "BB 5-bet vs CO 4-bet · 53.5bb",
+      "sizing": "53.5bb",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": true
+        },
+        {
+          "seat": "CO",
+          "action": "4-bets",
+          "size": "25bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "53.5bb"
+      },
+      "image": null,
+      "width": null,
+      "height": null,
+      "status": "pending"
+    },
+    {
+      "id": "5bet/BB/BTN",
+      "family": "5bet",
+      "hero": "BB",
+      "rivals": [
+        "BTN"
+      ],
+      "title": "BB 5-bet vs BTN 4-bet · 53.5bb",
+      "sizing": "53.5bb",
+      "history": [
+        {
+          "seat": "BTN",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": true
+        },
+        {
+          "seat": "BTN",
+          "action": "4-bets",
+          "size": "25bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "53.5bb"
+      },
+      "image": null,
+      "width": null,
+      "height": null,
+      "status": "pending"
+    },
+    {
+      "id": "5bet/BB/SB",
+      "family": "5bet",
+      "hero": "BB",
+      "rivals": [
+        "SB"
+      ],
+      "title": "BB 5-bet vs SB 4-bet · 53.5bb",
+      "sizing": "53.5bb",
+      "history": [
+        {
+          "seat": "SB",
+          "action": "opens",
+          "size": "3.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "4-bets",
+          "size": "25bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "5-bet",
+        "size": "53.5bb"
+      },
+      "image": null,
+      "width": null,
+      "height": null,
+      "status": "pending"
+    },
+    {
+      "id": "6bet/UTG/HJ",
+      "family": "6bet",
+      "hero": "UTG",
+      "rivals": [
+        "HJ"
+      ],
+      "title": "UTG 6-bet jam vs HJ 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "HJ",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": false
+        },
+        {
+          "seat": "UTG",
+          "action": "4-bets",
+          "size": "21bb",
+          "hero": true
+        },
+        {
+          "seat": "HJ",
+          "action": "5-bets",
+          "size": "40bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": "charts/6bet/UTG/HJ.png",
+      "width": 1585,
+      "height": 1083,
+      "status": "ready"
+    },
+    {
+      "id": "6bet/UTG/CO",
+      "family": "6bet",
+      "hero": "UTG",
+      "rivals": [
+        "CO"
+      ],
+      "title": "UTG 6-bet jam vs CO 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "CO",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": false
+        },
+        {
+          "seat": "UTG",
+          "action": "4-bets",
+          "size": "21bb",
+          "hero": true
+        },
+        {
+          "seat": "CO",
+          "action": "5-bets",
+          "size": "43bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": "charts/6bet/UTG/CO.png",
+      "width": 1580,
+      "height": 1085,
+      "status": "ready"
+    },
+    {
+      "id": "6bet/UTG/BTN",
+      "family": "6bet",
+      "hero": "UTG",
+      "rivals": [
+        "BTN"
+      ],
+      "title": "UTG 6-bet jam vs BTN 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BTN",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": false
+        },
+        {
+          "seat": "UTG",
+          "action": "4-bets",
+          "size": "21bb",
+          "hero": true
+        },
+        {
+          "seat": "BTN",
+          "action": "5-bets",
+          "size": "46bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": "charts/6bet/UTG/BTN.png",
+      "width": 1587,
+      "height": 1086,
+      "status": "ready"
+    },
+    {
+      "id": "6bet/UTG/SB",
+      "family": "6bet",
+      "hero": "UTG",
+      "rivals": [
+        "SB"
+      ],
+      "title": "UTG 6-bet jam vs SB 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "3-bets",
+          "size": "10bb",
+          "hero": false
+        },
+        {
+          "seat": "UTG",
+          "action": "4-bets",
+          "size": "23bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "5-bets",
+          "size": "48.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": "charts/6bet/UTG/SB.png",
+      "width": 1583,
+      "height": 1080,
+      "status": "ready"
+    },
+    {
+      "id": "6bet/UTG/BB",
+      "family": "6bet",
+      "hero": "UTG",
+      "rivals": [
+        "BB"
+      ],
+      "title": "UTG 6-bet jam vs BB 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": false
+        },
+        {
+          "seat": "UTG",
+          "action": "4-bets",
+          "size": "25bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "5-bets",
+          "size": "53.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": "charts/6bet/UTG/BB.png",
+      "width": 1578,
+      "height": 1089,
+      "status": "ready"
+    },
+    {
+      "id": "6bet/HJ/CO",
+      "family": "6bet",
+      "hero": "HJ",
+      "rivals": [
+        "CO"
+      ],
+      "title": "HJ 6-bet jam vs CO 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "CO",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": false
+        },
+        {
+          "seat": "HJ",
+          "action": "4-bets",
+          "size": "21bb",
+          "hero": true
+        },
+        {
+          "seat": "CO",
+          "action": "5-bets",
+          "size": "43bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": "charts/6bet/HJ/CO.png",
+      "width": 1584,
+      "height": 1089,
+      "status": "ready"
+    },
+    {
+      "id": "6bet/HJ/BTN",
+      "family": "6bet",
+      "hero": "HJ",
+      "rivals": [
+        "BTN"
+      ],
+      "title": "HJ 6-bet jam vs BTN 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BTN",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": false
+        },
+        {
+          "seat": "HJ",
+          "action": "4-bets",
+          "size": "21bb",
+          "hero": true
+        },
+        {
+          "seat": "BTN",
+          "action": "5-bets",
+          "size": "46bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": "charts/6bet/HJ/BTN.png",
+      "width": 1579,
+      "height": 1091,
+      "status": "ready"
+    },
+    {
+      "id": "6bet/HJ/SB",
+      "family": "6bet",
+      "hero": "HJ",
+      "rivals": [
+        "SB"
+      ],
+      "title": "HJ 6-bet jam vs SB 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "3-bets",
+          "size": "10bb",
+          "hero": false
+        },
+        {
+          "seat": "HJ",
+          "action": "4-bets",
+          "size": "23bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "5-bets",
+          "size": "48.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": "charts/6bet/HJ/SB.png",
+      "width": 1581,
+      "height": 1089,
+      "status": "ready"
+    },
+    {
+      "id": "6bet/HJ/BB",
+      "family": "6bet",
+      "hero": "HJ",
+      "rivals": [
+        "BB"
+      ],
+      "title": "HJ 6-bet jam vs BB 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": false
+        },
+        {
+          "seat": "HJ",
+          "action": "4-bets",
+          "size": "25bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "5-bets",
+          "size": "53.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": "charts/6bet/HJ/BB.png",
+      "width": 1589,
+      "height": 1080,
+      "status": "ready"
+    },
+    {
+      "id": "6bet/CO/BTN",
+      "family": "6bet",
+      "hero": "CO",
+      "rivals": [
+        "BTN"
+      ],
+      "title": "CO 6-bet jam vs BTN 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BTN",
+          "action": "3-bets",
+          "size": "7.5bb",
+          "hero": false
+        },
+        {
+          "seat": "CO",
+          "action": "4-bets",
+          "size": "21bb",
+          "hero": true
+        },
+        {
+          "seat": "BTN",
+          "action": "5-bets",
+          "size": "46bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": "charts/6bet/CO/BTN.png",
+      "width": 1582,
+      "height": 1084,
+      "status": "ready"
+    },
+    {
+      "id": "6bet/CO/SB",
+      "family": "6bet",
+      "hero": "CO",
+      "rivals": [
+        "SB"
+      ],
+      "title": "CO 6-bet jam vs SB 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "3-bets",
+          "size": "10bb",
+          "hero": false
+        },
+        {
+          "seat": "CO",
+          "action": "4-bets",
+          "size": "23bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "5-bets",
+          "size": "48.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": null,
+      "width": null,
+      "height": null,
+      "status": "pending"
+    },
+    {
+      "id": "6bet/CO/BB",
+      "family": "6bet",
+      "hero": "CO",
+      "rivals": [
+        "BB"
+      ],
+      "title": "CO 6-bet jam vs BB 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": false
+        },
+        {
+          "seat": "CO",
+          "action": "4-bets",
+          "size": "25bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "5-bets",
+          "size": "53.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": null,
+      "width": null,
+      "height": null,
+      "status": "pending"
+    },
+    {
+      "id": "6bet/BTN/SB",
+      "family": "6bet",
+      "hero": "BTN",
+      "rivals": [
+        "SB"
+      ],
+      "title": "BTN 6-bet jam vs SB 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "BTN",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "3-bets",
+          "size": "10bb",
+          "hero": false
+        },
+        {
+          "seat": "BTN",
+          "action": "4-bets",
+          "size": "23bb",
+          "hero": true
+        },
+        {
+          "seat": "SB",
+          "action": "5-bets",
+          "size": "48.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": null,
+      "width": null,
+      "height": null,
+      "status": "pending"
+    },
+    {
+      "id": "6bet/BTN/BB",
+      "family": "6bet",
+      "hero": "BTN",
+      "rivals": [
+        "BB"
+      ],
+      "title": "BTN 6-bet jam vs BB 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "BTN",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": false
+        },
+        {
+          "seat": "BTN",
+          "action": "4-bets",
+          "size": "25bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "5-bets",
+          "size": "53.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": null,
+      "width": null,
+      "height": null,
+      "status": "pending"
+    },
+    {
+      "id": "6bet/SB/BB",
+      "family": "6bet",
+      "hero": "SB",
+      "rivals": [
+        "BB"
+      ],
+      "title": "SB 6-bet jam vs BB 5-bet · all-in",
+      "sizing": "all-in",
+      "history": [
+        {
+          "seat": "SB",
+          "action": "opens",
+          "size": "3.5bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "3-bets",
+          "size": "11bb",
+          "hero": false
+        },
+        {
+          "seat": "SB",
+          "action": "4-bets",
+          "size": "25bb",
+          "hero": true
+        },
+        {
+          "seat": "BB",
+          "action": "5-bets",
+          "size": "53.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "6-bet jam",
+        "size": "all-in"
+      },
+      "image": null,
+      "width": null,
+      "height": null,
+      "status": "pending"
+    },
+    {
+      "id": "squeeze/CO/UTG/HJ",
+      "family": "squeeze",
+      "hero": "CO",
+      "rivals": [
+        "UTG",
+        "HJ"
+      ],
+      "title": "CO squeeze vs UTG open + HJ call · 10.5bb",
+      "sizing": "10.5bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "HJ",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "10.5bb"
+      },
+      "image": "charts/squeeze/CO/UTG/HJ.png",
+      "width": 1426,
+      "height": 1087,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BTN/UTG/HJ",
+      "family": "squeeze",
+      "hero": "BTN",
+      "rivals": [
+        "UTG",
+        "HJ"
+      ],
+      "title": "BTN squeeze vs UTG open + HJ call · 10.5bb",
+      "sizing": "10.5bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "HJ",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "10.5bb"
+      },
+      "image": "charts/squeeze/BTN/UTG/HJ.png",
+      "width": 1427,
+      "height": 1087,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BTN/UTG/CO",
+      "family": "squeeze",
+      "hero": "BTN",
+      "rivals": [
+        "UTG",
+        "CO"
+      ],
+      "title": "BTN squeeze vs UTG open + CO call · 10.5bb",
+      "sizing": "10.5bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "CO",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "10.5bb"
+      },
+      "image": "charts/squeeze/BTN/UTG/CO.png",
+      "width": 1430,
+      "height": 1086,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BTN/HJ/CO",
+      "family": "squeeze",
+      "hero": "BTN",
+      "rivals": [
+        "HJ",
+        "CO"
+      ],
+      "title": "BTN squeeze vs HJ open + CO call · 10.5bb",
+      "sizing": "10.5bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "CO",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "10.5bb"
+      },
+      "image": "charts/squeeze/BTN/HJ/CO.png",
+      "width": 1433,
+      "height": 1082,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/SB/UTG/HJ",
+      "family": "squeeze",
+      "hero": "SB",
+      "rivals": [
+        "UTG",
+        "HJ"
+      ],
+      "title": "SB squeeze vs UTG open + HJ call · 13bb",
+      "sizing": "13bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "HJ",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "13bb"
+      },
+      "image": "charts/squeeze/SB/UTG/HJ.png",
+      "width": 1431,
+      "height": 1083,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/SB/UTG/CO",
+      "family": "squeeze",
+      "hero": "SB",
+      "rivals": [
+        "UTG",
+        "CO"
+      ],
+      "title": "SB squeeze vs UTG open + CO call · 13bb",
+      "sizing": "13bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "CO",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "13bb"
+      },
+      "image": "charts/squeeze/SB/UTG/CO.png",
+      "width": 1427,
+      "height": 1080,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/SB/UTG/BTN",
+      "family": "squeeze",
+      "hero": "SB",
+      "rivals": [
+        "UTG",
+        "BTN"
+      ],
+      "title": "SB squeeze vs UTG open + BTN call · 13bb",
+      "sizing": "13bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BTN",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "13bb"
+      },
+      "image": "charts/squeeze/SB/UTG/BTN.png",
+      "width": 1425,
+      "height": 1087,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/SB/HJ/CO",
+      "family": "squeeze",
+      "hero": "SB",
+      "rivals": [
+        "HJ",
+        "CO"
+      ],
+      "title": "SB squeeze vs HJ open + CO call · 13bb",
+      "sizing": "13bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "CO",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "13bb"
+      },
+      "image": "charts/squeeze/SB/HJ/CO.png",
+      "width": 1424,
+      "height": 1078,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/SB/HJ/BTN",
+      "family": "squeeze",
+      "hero": "SB",
+      "rivals": [
+        "HJ",
+        "BTN"
+      ],
+      "title": "SB squeeze vs HJ open + BTN call · 13bb",
+      "sizing": "13bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BTN",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "13bb"
+      },
+      "image": "charts/squeeze/SB/HJ/BTN.png",
+      "width": 1431,
+      "height": 1091,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/SB/CO/BTN",
+      "family": "squeeze",
+      "hero": "SB",
+      "rivals": [
+        "CO",
+        "BTN"
+      ],
+      "title": "SB squeeze vs CO open + BTN call · 13bb",
+      "sizing": "13bb",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BTN",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "13bb"
+      },
+      "image": "charts/squeeze/SB/CO/BTN.png",
+      "width": 1426,
+      "height": 1080,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BB/UTG/HJ",
+      "family": "squeeze",
+      "hero": "BB",
+      "rivals": [
+        "UTG",
+        "HJ"
+      ],
+      "title": "BB squeeze vs UTG open + HJ call · 14bb",
+      "sizing": "14bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "HJ",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "14bb"
+      },
+      "image": "charts/squeeze/BB/UTG/HJ.png",
+      "width": 1429,
+      "height": 1085,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BB/UTG/CO",
+      "family": "squeeze",
+      "hero": "BB",
+      "rivals": [
+        "UTG",
+        "CO"
+      ],
+      "title": "BB squeeze vs UTG open + CO call · 14bb",
+      "sizing": "14bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "CO",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "14bb"
+      },
+      "image": "charts/squeeze/BB/UTG/CO.png",
+      "width": 1428,
+      "height": 1082,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BB/UTG/BTN",
+      "family": "squeeze",
+      "hero": "BB",
+      "rivals": [
+        "UTG",
+        "BTN"
+      ],
+      "title": "BB squeeze vs UTG open + BTN call · 14bb",
+      "sizing": "14bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BTN",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "14bb"
+      },
+      "image": "charts/squeeze/BB/UTG/BTN.png",
+      "width": 1434,
+      "height": 1084,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BB/UTG/SB",
+      "family": "squeeze",
+      "hero": "BB",
+      "rivals": [
+        "UTG",
+        "SB"
+      ],
+      "title": "BB squeeze vs UTG open + SB call · 14bb",
+      "sizing": "14bb",
+      "history": [
+        {
+          "seat": "UTG",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "SB",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "14bb"
+      },
+      "image": "charts/squeeze/BB/UTG/SB.png",
+      "width": 1426,
+      "height": 1082,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BB/HJ/CO",
+      "family": "squeeze",
+      "hero": "BB",
+      "rivals": [
+        "HJ",
+        "CO"
+      ],
+      "title": "BB squeeze vs HJ open + CO call · 14bb",
+      "sizing": "14bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "CO",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "14bb"
+      },
+      "image": "charts/squeeze/BB/HJ/CO.png",
+      "width": 1426,
+      "height": 1085,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BB/HJ/BTN",
+      "family": "squeeze",
+      "hero": "BB",
+      "rivals": [
+        "HJ",
+        "BTN"
+      ],
+      "title": "BB squeeze vs HJ open + BTN call · 14bb",
+      "sizing": "14bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BTN",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "14bb"
+      },
+      "image": "charts/squeeze/BB/HJ/BTN.png",
+      "width": 1424,
+      "height": 1083,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BB/HJ/SB",
+      "family": "squeeze",
+      "hero": "BB",
+      "rivals": [
+        "HJ",
+        "SB"
+      ],
+      "title": "BB squeeze vs HJ open + SB call · 14bb",
+      "sizing": "14bb",
+      "history": [
+        {
+          "seat": "HJ",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "SB",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "14bb"
+      },
+      "image": "charts/squeeze/BB/HJ/SB.png",
+      "width": 1432,
+      "height": 1089,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BB/CO/BTN",
+      "family": "squeeze",
+      "hero": "BB",
+      "rivals": [
+        "CO",
+        "BTN"
+      ],
+      "title": "BB squeeze vs CO open + BTN call · 14bb",
+      "sizing": "14bb",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "BTN",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "14bb"
+      },
+      "image": "charts/squeeze/BB/CO/BTN.png",
+      "width": 1430,
+      "height": 1082,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BB/CO/SB",
+      "family": "squeeze",
+      "hero": "BB",
+      "rivals": [
+        "CO",
+        "SB"
+      ],
+      "title": "BB squeeze vs CO open + SB call · 14bb",
+      "sizing": "14bb",
+      "history": [
+        {
+          "seat": "CO",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "SB",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "14bb"
+      },
+      "image": "charts/squeeze/BB/CO/SB.png",
+      "width": 1428,
+      "height": 1082,
+      "status": "ready"
+    },
+    {
+      "id": "squeeze/BB/BTN/SB",
+      "family": "squeeze",
+      "hero": "BB",
+      "rivals": [
+        "BTN",
+        "SB"
+      ],
+      "title": "BB squeeze vs BTN open + SB call · 14bb",
+      "sizing": "14bb",
+      "history": [
+        {
+          "seat": "BTN",
+          "action": "opens",
+          "size": "2.5bb",
+          "hero": false
+        },
+        {
+          "seat": "SB",
+          "action": "calls",
+          "size": "2.5bb",
+          "hero": false
+        }
+      ],
+      "decision": {
+        "label": "Squeeze",
+        "size": "14bb"
+      },
+      "image": "charts/squeeze/BB/BTN/SB.png",
+      "width": 1432,
+      "height": 1085,
+      "status": "ready"
+    }
+  ]
+}
