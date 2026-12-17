@@ -266,7 +266,7 @@ README documents the v2 pipeline and layout; `.gitignore` adds `web2/dist/`,
 | T1 | S2 S10 | writer: `scripts/build_gto_web2_data.py`, `tests/test_gto_web2_data.py`, generated `web2/src/data/charts.json` + `web2/public/charts/` | done — 76 charts / 85 spots / 9 pending; 8 new tests; sha256 verified |
 | T2 | S3 S6 S7 S8 S9 | writer: `web2/` Astro app (page, css, client js, lockfile) | done — build OK, detector 0 findings, browser flows verified at 390/768/1440 |
 | T3 | S5 | writer: `.github/workflows/deploy.yml`, `README.md`, `.gitignore` | done — workflow builds v2 root + v1 at `v1/`; simulated assemble served both |
-| T4 | S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 | verify: tests + build + browser 390/768/1440 + unslop detector + independent verifier | in progress — round 1 found B1 (footer `../v1/`), fixed, re-verification running |
+| T4 | S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 | verify: tests + build + browser 390/768/1440 + unslop detector + independent verifier | in progress — round 1 found B1 (footer `../v1/`), round 2 found B2 (rows hidden by filtered option count), both fixed; round 3 confirmation pending |
 
 ## Log
 
@@ -315,3 +315,18 @@ UTG, HJ); focus restored after row rebuild; README wording aligned; durable regr
 suite `tests/test_web2_contract.py` (4 tests: workflow/gitignore, built DOM, client
 contract, footer URL via urljoin). Re-checked in browser and full suite 38 tests OK,
 detector 0 findings.
+
+L9. Verification round 3 (independent verifier): S5 PASS (B1 fixed); S7 PARTIAL — new
+blocker B2: rows were hidden by the FILTERED options count, so `You` vanished on
+4-bet/6-bet and rival rows vanished on initial 3-bet/5-bet/squeeze (some controls
+collapsed to one option after the A1 filter). Fix: `You` row is driven by the family-wide
+ready hero union (hidden only when the family has one hero, i.e. bb-defend); every rival
+slot renders whenever the family has that `rivalLabels` entry, single-option chips
+included; rival chips are constrained by current hero (and caller by opener for squeeze)
+while hero chips stay family-wide, and every chip click resolves to a ready spot (static
+exhaustive probe: 604 checks, 0 problems; parent browser check at 486 px confirmed
+4bet/UTG/HJ → You×5 + vs×5, hero CO → `4bet/CO/BTN`, rival BB → `4bet/CO/BB` 25bb,
+5bet You=BB → vs UTG,HJ, 3bet vs single UTG chip rendered, bb-defend You hidden, squeeze
+triple rows and opener BTN resetting caller to SB). Added static regression guard in
+`tests/test_web2_contract.py` (5 contract tests; full suite 39 tests OK; detector 0
+findings).

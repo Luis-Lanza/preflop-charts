@@ -173,9 +173,7 @@
     els.seatControls.textContent = '';
 
     const heroOptions = SEAT_ORDER.filter((seat) =>
-      familyReady.some(
-        (entry) => entry.hero === seat && sameRivals(entry.rivals, spot.rivals)
-      )
+      familyReady.some((entry) => entry.hero === seat)
     );
     if (heroOptions.length > 1) {
       els.seatControls.appendChild(makeSeatRow('You', 'hero', heroOptions));
@@ -184,20 +182,15 @@
     const rivalLabels = Array.isArray(family.rivalLabels) ? family.rivalLabels : [];
     rivalLabels.forEach((labelText, index) => {
       const options = SEAT_ORDER.filter((seat) =>
-        familyReady.some(
-          (entry) =>
-            entry.hero === spot.hero &&
-            entry.rivals.length === spot.rivals.length &&
-            entry.rivals[index] === seat &&
-            entry.rivals.every(
-              (rival, otherIndex) =>
-                otherIndex === index || rival === spot.rivals[otherIndex]
-            )
-        )
+        familyReady.some((entry) => {
+          if (entry.hero !== spot.hero || entry.rivals[index] !== seat) return false;
+          for (let other = 0; other < index; other += 1) {
+            if (entry.rivals[other] !== spot.rivals[other]) return false;
+          }
+          return true;
+        })
       );
-      if (options.length > 1) {
-        els.seatControls.appendChild(makeSeatRow(labelText, String(index), options));
-      }
+      els.seatControls.appendChild(makeSeatRow(labelText, String(index), options));
     });
 
     els.seatControls.querySelectorAll('button[data-seat]').forEach((button) => {
@@ -393,23 +386,35 @@
   };
 
   const selectHeroSeat = (familyId, seat) => {
-    const candidates = (readyByFamily.get(familyId) || []).filter(
-      (spot) => spot.hero === seat
+    const familySpots = readyByFamily.get(familyId) || [];
+    const rivals = currentSpot ? currentSpot.rivals : [];
+    const exact = familySpots.find(
+      (spot) => spot.hero === seat && sameRivals(spot.rivals, rivals)
     );
-    if (!candidates.length) return;
-    const next = pickBest(candidates, currentSpot ? currentSpot.rivals : []);
-    if (next) selectSpot(next.id, 'push');
+    if (exact) {
+      selectSpot(exact.id, 'push');
+      return;
+    }
+    const fallback = familySpots.find((spot) => spot.hero === seat);
+    if (fallback) selectSpot(fallback.id, 'push');
   };
 
   const selectRivalSeat = (familyId, index, seat) => {
     const familySpots = readyByFamily.get(familyId) || [];
     const hero = currentSpot ? currentSpot.hero : null;
-    const heroPool = familySpots.filter((spot) => spot.hero === hero);
-    const pool = heroPool.length ? heroPool : familySpots;
-    const exact = pool.filter((spot) => spot.rivals[index] === seat);
-    const candidates = exact.length ? exact : pool;
-    const next = pickBest(candidates, currentSpot ? currentSpot.rivals : []);
-    if (next) selectSpot(next.id, 'push');
+    const rivals = currentSpot ? currentSpot.rivals.slice() : [];
+    rivals[index] = seat;
+    const exact = familySpots.find(
+      (spot) => spot.hero === hero && sameRivals(spot.rivals, rivals)
+    );
+    if (exact) {
+      selectSpot(exact.id, 'push');
+      return;
+    }
+    const fallback = familySpots.find(
+      (spot) => spot.hero === hero && spot.rivals[index] === seat
+    );
+    if (fallback) selectSpot(fallback.id, 'push');
   };
 
   const navigate = (delta) => {

@@ -94,6 +94,39 @@ class Web2ContractTest(unittest.TestCase):
         ]:
             self.assertIn(s, js)
 
+    def test_seat_rows_visibility_not_filtered_by_option_count(self):
+        """Regression guard for B2 (S7): seat rows must stay visible.
+
+        The old client filtered the hero options by the current spot's rivals and
+        skipped the "You" row when that filtered list had <= 1 seat; rival rows
+        were skipped the same way, hiding seat controls on 4-bet/6-bet and
+        3-bet/5-bet/squeeze initial spots. Row visibility must be driven by the
+        family's ready data and every rival slot instead of filtered counts.
+        """
+        js = (ROOT / "web2/src/scripts/app.js").read_text(encoding="utf-8")
+
+        hero = re.search(
+            r"const\s+heroOptions\s*=\s*SEAT_ORDER\.filter\(([\s\S]*?)\)\s*;",
+            js,
+        )
+        self.assertIsNotNone(hero, "hero options must come from the ready family")
+        hero_expr = hero.group(1)
+        self.assertIn("familyReady.some", hero_expr)
+        self.assertIn("entry.hero === seat", hero_expr)
+        self.assertNotIn("rivals", hero_expr)
+        self.assertIn("makeSeatRow('You', 'hero', heroOptions)", js)
+
+        start = js.index("const rivalLabels")
+        end = js.index("els.seatControls.querySelectorAll", start)
+        rivals = js[start:end]
+        self.assertIn("rivalLabels.forEach", rivals)
+        self.assertIn("makeSeatRow(", rivals)
+        self.assertIn("String(index)", rivals)
+        self.assertNotRegex(
+            rivals,
+            r"\.length\s*(?:>\s*1|<\s*2|<=?\s*1)\b",
+        )
+
     def test_footer_v1_link_resolves_under_pages_prefix(self):
         m = re.search(
             r'<a href="([^"]+)">PlusEV v1</a>',
