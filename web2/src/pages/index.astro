@@ -1,0 +1,295 @@
+---
+import payload from '../data/charts.json';
+import appCss from '../styles/app.css?raw';
+import appSource from '../scripts/app.js?raw';
+
+const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
+const meta = payload.meta;
+const dot = ' \u00b7 ';
+const subtitle = `${meta.format}${dot}${meta.source} charts`;
+const footerLine = ['GTO Wizard charts', '6-max 100bb', 'v2'].join(dot);
+
+const seatOrder = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
+const firstSpot =
+  payload.spots.find((spot) => spot.status === 'ready') ?? payload.spots[0];
+const firstFamily =
+  payload.families.find((family) => family.id === firstSpot.family) ?? payload.families[0];
+const firstFamilyReady = payload.spots.filter(
+  (spot) => spot.family === firstFamily.id && spot.status === 'ready'
+);
+const firstIndex = Math.max(
+  firstFamilyReady.findIndex((spot) => spot.id === firstSpot.id),
+  0
+);
+const heroOptions = seatOrder.filter((seat) =>
+  firstFamilyReady.some((spot) => spot.hero === seat)
+);
+const rivalRows = (firstFamily.rivalLabels ?? [])
+  .map((label, index) => ({
+    label,
+    index,
+    options: seatOrder.filter((seat) =>
+      firstFamilyReady.some((spot) => spot.rivals[index] === seat)
+    ),
+  }))
+  .filter((row) => row.options.length > 1);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#101113" />
+    <title>Preflop charts — GTO Wizard 6-max 100bb</title>
+    <meta
+      name="description"
+      content="GTO Wizard 6-max 100bb preflop range charts with zoom, action history, legend and spot search."
+    />
+    <style is:inline set:html={appCss} />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="site-header">
+        <div class="header-copy">
+          <h1>Preflop charts</h1>
+          <p class="sub">{subtitle}</p>
+        </div>
+        <button
+          type="button"
+          class="btn all-btn"
+          id="open-all"
+          aria-haspopup="dialog"
+          aria-controls="all-spots"
+        >
+          All spots
+        </button>
+      </header>
+    </div>
+
+    <nav class="family-nav wrap" aria-label="Chart family">
+      <div
+        class="family-tabs"
+        id="family-tabs"
+        role="group"
+        aria-label="Chart family"
+      >
+        {payload.families.map((family) => (
+          <button
+            type="button"
+            class="chip"
+            data-family={family.id}
+            aria-pressed={family.id === firstFamily.id ? 'true' : 'false'}
+          >
+            {family.label}
+          </button>
+        ))}
+      </div>
+    </nav>
+
+    <div class="wrap">
+      <div class="seat-controls" id="seat-controls">
+        {heroOptions.length > 1 && (
+          <div class="seat-row">
+            <span class="seat-label">You</span>
+            <div class="seat-options">
+              {heroOptions.map((seat) => (
+                <button
+                  type="button"
+                  class="chip"
+                  data-row="hero"
+                  data-seat={seat}
+                  aria-label={`You: ${seat}`}
+                  aria-pressed={firstSpot.hero === seat ? 'true' : 'false'}
+                >
+                  {seat}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {rivalRows.map((row) => (
+          <div class="seat-row">
+            <span class="seat-label">{row.label}</span>
+            <div class="seat-options">
+              {row.options.map((seat) => (
+                <button
+                  type="button"
+                  class="chip"
+                  data-row={String(row.index)}
+                  data-seat={seat}
+                  aria-label={`${row.label}: ${seat}`}
+                  aria-pressed={firstSpot.rivals[row.index] === seat ? 'true' : 'false'}
+                >
+                  {seat}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <main id="main">
+        <section class="chart-panel" aria-label="Range chart">
+          <div class="chart-head">
+            <h2 class="spot-title" id="spot-title">{firstSpot.title}</h2>
+            <ol class="history" id="history" aria-label="Action history" hidden={firstSpot.history.length === 0}>
+              {firstSpot.history.map((step) => (
+                <li class:list={['step', { 'is-hero': step.hero }]}>
+                  <span class="step-seat">{step.seat}</span>{' '}
+                  <span class="step-act">{step.action}</span>{' '}
+                  <span class="step-size">{step.size}</span>
+                  {step.hero && <span class="sr-only"> (you)</span>}
+                </li>
+              ))}
+            </ol>
+            <p class="decision">
+              <span class="decision-label">Your decision:</span>{' '}
+              <strong id="decision-value">
+                {`${firstSpot.decision.label} ${firstSpot.decision.size}`}
+              </strong>
+            </p>
+          </div>
+
+          <div class="viewport" id="viewport" data-zoom="fit">
+            <img
+              class="chart-img"
+              id="chart-img"
+              src={firstSpot.image}
+              width={firstSpot.width}
+              height={firstSpot.height}
+              alt={`${firstSpot.title} range chart`}
+              draggable="false"
+              decoding="async"
+            />
+            <div class="chart-error" id="chart-error" hidden>
+              <p>This chart image didn't load.</p>
+              <button type="button" class="btn" id="retry-btn">Retry</button>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="zoom-group" role="group" aria-label="Chart zoom">
+              <button
+                type="button"
+                class="btn icon-btn"
+                id="zoom-out"
+                aria-label="Zoom out"
+                disabled
+              >
+                −
+              </button>
+              <span class="zoom-level" id="zoom-level" aria-live="polite">Fit</span>
+              <button
+                type="button"
+                class="btn icon-btn"
+                id="zoom-in"
+                aria-label="Zoom in"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                class="btn"
+                id="zoom-fit"
+                aria-label="Fit chart to width"
+                disabled
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="legend-block">
+            <ul class="legend" id="legend" aria-label="Chart legend">
+              {firstFamily.legend.map((entry) => (
+                <li>
+                  <span
+                    class="swatch"
+                    data-key={entry.key}
+                    style={`--swatch: ${entry.color}`}
+                    aria-hidden="true"
+                  ></span>
+                  <span>{entry.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="pager">
+            <button type="button" class="btn" id="prev-btn">Previous</button>
+            <span class="counter" id="counter">{`${firstIndex + 1} / ${firstFamilyReady.length}`}</span>
+            <button type="button" class="btn" id="next-btn">Next</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>{footerLine}</p>
+        <a href="../v1/">PlusEV v1</a>
+      </footer>
+    </div>
+
+    <dialog id="all-spots" class="dialog" aria-labelledby="dialog-title">
+      <div class="dialog-panel">
+        <div class="dialog-head">
+          <h2 id="dialog-title">All spots</h2>
+          <button type="button" class="btn" id="close-dialog">Close</button>
+        </div>
+        <div class="dialog-search">
+          <label class="field-label" for="spot-search">Search</label>
+          <input
+            class="search-input"
+            id="spot-search"
+            type="search"
+            placeholder={'Search spots \u2014 try "BTN 5"'}
+            autocomplete="off"
+          />
+        </div>
+        <div class="dialog-body" id="spot-groups">
+          {payload.families.map((family) => {
+            const familySpots = payload.spots.filter((spot) => spot.family === family.id);
+            return (
+              <section class="spot-group" data-family={family.id}>
+                <h3 class="group-title">{family.label}</h3>
+                <ul class="spot-list">
+                  {familySpots.map((spot) => (
+                    <li>
+                      {spot.status === 'ready' ? (
+                        <button
+                          type="button"
+                          class="spot-row"
+                          data-spot-id={spot.id}
+                          data-search={`${family.label} ${spot.title} ${spot.id}`}
+                        >
+                          <span class="spot-row-title">{spot.title}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          class="spot-row"
+                          disabled
+                          data-search={`${family.label} ${spot.title} ${spot.id}`}
+                        >
+                          <span class="spot-row-title">{spot.title}</span>
+                          <span class="pending-tag">Pending</span>
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+          <p class="dialog-empty" id="spot-empty" role="status" hidden></p>
+        </div>
+      </div>
+    </dialog>
+
+    <p class="sr-only" id="live" aria-live="polite" aria-atomic="true"></p>
+
+    <script type="application/json" id="payload" set:html={payloadJson} />
+    <script is:inline set:html={appSource} />
+  </body>
+</html>
