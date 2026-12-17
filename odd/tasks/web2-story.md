@@ -117,7 +117,7 @@ S7. Tests and docs:
 | ID | Spec | Route | Status |
 | --- | --- | --- | --- |
 | T1 | S1 S2 S3 S4 S5 S6 S7 | writer: `web2/src/pages/`, `web2/src/styles/`, `web2/src/scripts/`, `tests/test_web2_contract.py`, `tests/test_story_tree.py`, `README.md` | done — RED on v2 build then green: 48 tests OK, build OK, detector 0 findings |
-| T2 | S1-S7 | verify: tests, build, detector, browser 390/486/768/1440, independent verifier | in progress — parent browser checks done (L4-L5); independent verifier running |
+| T2 | S1-S7 | verify: tests, build, detector, browser 390/486/768/1440, independent verifier | done — verifier round 1: S1-S7 all pass; behavioral probe added as `tests/story_nav_behavior.mjs` |
 
 ## Log
 
@@ -169,3 +169,15 @@ pager next → #5bet/BTN/UTG; chromium 390 chart screenshot shows story bar, cha
 with legend (4 items) and pager 1/4, "What happens next" card "If CO 5-bets 43bb →
 your 6-bet jam", footer without version tag. Suite: 48 tests OK; detector 0
 findings; node --check OK.
+
+L6. Independent verifier (round 1): S1-S7 all PASS, 0 blocking defects, one
+non-blocking advisory (setting `location.hash = ''` at runtime renders the landing
+without rewriting the URL; initial empty load, `#start`, unknown and pending
+hashes normalize to `#start`). Its independent DOM harness ran 23 checks across
+all 76 ready spots, 6 seats, pending cards, dialog, zoom, swipe and hash sync
+(PASS). Its behavioral probe was added to the repo as `tests/story_nav_behavior.mjs`
+plus `tests/test_story_nav_behavior.py` wrapper (node probe from repo root;
+skipped when node is missing) and documented in README; full suite now 49 tests
+OK. Commit slices for v3: b636efb (nav rewrite + contract/story-tree tests +
+README, ~1100 authored lines — one coherent behavior unit) and the tests/docs
+follow-up commit.

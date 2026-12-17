@@ -29,6 +29,7 @@ cd web && pnpm build                # -> web/dist/index.html (single file, opens
 python3 scripts/build_gto_web2_data.py  # gtoW-ranges/ -> web2 index + PNG copies
 cd web2 && pnpm install && pnpm dev     # http://localhost:4322
 cd web2 && pnpm build                   # -> web2/dist/
+node tests/story_nav_behavior.mjs       # behavioral probe for web2 story navigation (also run by unittest)
 ```
 
 `python3 -m unittest discover -s tests -v` covers the scraped data, the web payload
