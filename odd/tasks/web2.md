@@ -263,10 +263,10 @@ README documents the v2 pipeline and layout; `.gitignore` adds `web2/dist/`,
 
 | ID | Spec | Route | Status |
 | --- | --- | --- | --- |
-| T1 | S2 S10 | writer: `scripts/build_gto_web2_data.py`, `tests/test_gto_web2_data.py`, generated `web2/src/data/charts.json` + `web2/public/charts/` | pending |
-| T2 | S3 S6 S7 S8 S9 | writer: `web2/` Astro app (page, css, client js, lockfile) | pending |
-| T3 | S5 | writer: `.github/workflows/deploy.yml`, `README.md`, `.gitignore` | pending |
-| T4 | S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 | verify: tests + build + browser 390/768/1440 + unslop detector + independent verifier | pending |
+| T1 | S2 S10 | writer: `scripts/build_gto_web2_data.py`, `tests/test_gto_web2_data.py`, generated `web2/src/data/charts.json` + `web2/public/charts/` | done — 76 charts / 85 spots / 9 pending; 8 new tests; sha256 verified |
+| T2 | S3 S6 S7 S8 S9 | writer: `web2/` Astro app (page, css, client js, lockfile) | done — build OK, detector 0 findings, browser flows verified at 390/768/1440 |
+| T3 | S5 | writer: `.github/workflows/deploy.yml`, `README.md`, `.gitignore` | done — workflow builds v2 root + v1 at `v1/`; simulated assemble served both |
+| T4 | S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 | verify: tests + build + browser 390/768/1440 + unslop detector + independent verifier | in progress — round 1 found B1 (footer `../v1/`), fixed, re-verification running |
 
 ## Log
 
@@ -293,3 +293,25 @@ needs no Python for v2.
 L5. Deploy decision: web2 becomes the Pages root and the existing PlusEV build moves to
 `/v1/` in the same artifact, so nothing published is lost; all links/assets in web2 are
 relative so the site works at `/` and under `/preflop-charts/`.
+
+L6. Implementation (branch `feat/web2-gto-charts`): 3 commits — 1580b74 data pipeline +
+feature doc; fe19cd6 web2 app; ef481a2 deploy workflow + README + .gitignore. Generated
+artifacts (`web2/src/data/charts.json` 3042 lines, 76 PNGs, lockfile) dominate the line
+count; the authored logic is ~1500 lines across indexer, tests, CSS and client JS.
+
+L7. Verification round 1 (parent browser at localhost:4322, 486 px panel: families,
+seat chips, prev/next wrap, keyboard `/ [ ] ArrowLeft/Right`, dialog search +
+9 disabled pending rows, deep link `#5bet/BTN/CO`, hashchange + back, unknown hash
+fallback, zoom Fit/2×/3× + double-click, swipe and no swipe while zoomed, image error +
+retry; chromium screenshots at 390/768/1440; `python3 -m unittest discover -s tests`
+34 OK; unslop detector `findings: []`). Independent verifier verdicts S1-S10: all PASS
+except S5 PARTIAL — blocker B1: footer link `../v1/` resolved to `/v1/` (404) under the
+Pages prefix `/preflop-charts/`; advisory A1: seat chip options were the family-wide
+union (5-bet with You=BB still offered pending rival CO).
+
+L8. Fixes for B1 + A1: footer href now relative `v1/`; hero/rival chip options computed
+from ready spots consistent with the other current coordinates (5-bet You=BB offers only
+UTG, HJ); focus restored after row rebuild; README wording aligned; durable regression
+suite `tests/test_web2_contract.py` (4 tests: workflow/gitignore, built DOM, client
+contract, footer URL via urljoin). Re-checked in browser and full suite 38 tests OK,
+detector 0 findings.

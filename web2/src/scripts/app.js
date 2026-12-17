@@ -60,7 +60,6 @@
   const state = {
     spotId: null,
     zoom: 'fit',
-    renderedFamilyId: null,
     retrying: false,
   };
   let currentSpot = null;
@@ -162,27 +161,44 @@
     return row;
   };
 
-  const renderSeats = (spot, family, rebuild) => {
+  const renderSeats = (spot, family) => {
     const familyReady = readyByFamily.get(family.id) || [];
-    if (rebuild) {
-      els.seatControls.textContent = '';
-      const heroOptions = SEAT_ORDER.filter((seat) =>
-        familyReady.some((entry) => entry.hero === seat)
-      );
-      if (heroOptions.length > 1) {
-        els.seatControls.appendChild(makeSeatRow('You', 'hero', heroOptions));
-      }
-      const rivalLabels = Array.isArray(family.rivalLabels) ? family.rivalLabels : [];
-      rivalLabels.forEach((labelText, index) => {
-        const options = SEAT_ORDER.filter((seat) =>
-          familyReady.some((entry) => entry.rivals[index] === seat)
-        );
-        if (options.length > 1) {
-          els.seatControls.appendChild(makeSeatRow(labelText, String(index), options));
-        }
-      });
-      state.renderedFamilyId = family.id;
+    const activeElement = document.activeElement;
+    const refocusRow =
+      activeElement instanceof HTMLElement && els.seatControls.contains(activeElement)
+        ? activeElement.dataset.row
+        : null;
+    const refocusSeat = refocusRow ? activeElement.dataset.seat : null;
+
+    els.seatControls.textContent = '';
+
+    const heroOptions = SEAT_ORDER.filter((seat) =>
+      familyReady.some(
+        (entry) => entry.hero === seat && sameRivals(entry.rivals, spot.rivals)
+      )
+    );
+    if (heroOptions.length > 1) {
+      els.seatControls.appendChild(makeSeatRow('You', 'hero', heroOptions));
     }
+
+    const rivalLabels = Array.isArray(family.rivalLabels) ? family.rivalLabels : [];
+    rivalLabels.forEach((labelText, index) => {
+      const options = SEAT_ORDER.filter((seat) =>
+        familyReady.some(
+          (entry) =>
+            entry.hero === spot.hero &&
+            entry.rivals.length === spot.rivals.length &&
+            entry.rivals[index] === seat &&
+            entry.rivals.every(
+              (rival, otherIndex) =>
+                otherIndex === index || rival === spot.rivals[otherIndex]
+            )
+        )
+      );
+      if (options.length > 1) {
+        els.seatControls.appendChild(makeSeatRow(labelText, String(index), options));
+      }
+    });
 
     els.seatControls.querySelectorAll('button[data-seat]').forEach((button) => {
       const row = button.dataset.row;
@@ -191,6 +207,16 @@
         row === 'hero' ? spot.hero === seat : spot.rivals[Number(row)] === seat;
       button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
     });
+
+    if (refocusRow) {
+      const target =
+        els.seatControls.querySelector(
+          `button[data-row="${refocusRow}"][data-seat="${refocusSeat}"]`
+        ) ||
+        els.seatControls.querySelector('button[data-seat]') ||
+        els.familyTabs.querySelector('button[aria-pressed="true"]');
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+    }
   };
 
   const renderHistory = (spot) => {
@@ -289,13 +315,12 @@
   const renderAll = (spot, { announce = false } = {}) => {
     const family = familyById.get(spot.family);
     if (!family) return;
-    const familyChanged = state.renderedFamilyId !== family.id;
     currentSpot = spot;
     currentFamily = family;
     state.spotId = spot.id;
 
     renderTabs(family);
-    renderSeats(spot, family, familyChanged || state.renderedFamilyId === null);
+    renderSeats(spot, family);
     els.spotTitle.textContent = spot.title;
     renderHistory(spot);
     if (els.decisionValue) {
