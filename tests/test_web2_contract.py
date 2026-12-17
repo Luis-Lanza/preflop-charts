@@ -1,4 +1,4 @@
-"""Independent web2 contract probes (S2 S3 S5 S7)."""
+"""Independent web2 v3 contract probes (specs S2-S7)."""
 
 import json
 import pathlib
@@ -8,12 +8,14 @@ import unittest
 from urllib.parse import urljoin
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+SEATS = ["UTG", "HJ", "CO", "BTN", "SB", "BB"]
 
 
 class Web2ContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.html = (ROOT / "web2/dist/index.html").read_text(encoding="utf-8")
+        cls.js = (ROOT / "web2/src/scripts/app.js").read_text(encoding="utf-8")
 
     def test_deploy_workflow_and_gitignore(self):
         wf = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
@@ -53,79 +55,114 @@ class Web2ContractTest(unittest.TestCase):
         )
         self.assertEqual(self.html.count('class="spot-row"'), 85)
         self.assertEqual(self.html.count('class="pending-tag"'), 9)
+
+        # Landing is the server-rendered default screen with six seat buttons.
+        self.assertIn("Where are you sitting?", self.html)
+        self.assertEqual(
+            re.findall(r'data-seat-choice="([A-Z]+)"', self.html), SEATS
+        )
+        self.assertRegex(self.html, r'<section[^>]*id="start-screen"[^>]*>')
+        self.assertRegex(self.html, r'<section[^>]*id="story-screen"[^>]*hidden')
+        self.assertRegex(self.html, r'<section[^>]*id="chart-screen"[^>]*hidden')
+
+        # The v2 family tab strip and global seat chip rows are gone.
+        self.assertNotIn('id="family-tabs"', self.html)
+        self.assertNotIn('class="family-tabs"', self.html)
+        self.assertNotIn('id="seat-controls"', self.html)
+        self.assertNotRegex(self.html, r"<button[^>]*data-family=")
+
         for s in [
+            "Preflop charts",
+            'id="open-all"',
+            "All spots",
+            'id="story-chapters"',
+            'id="breadcrumb"',
+            'aria-label="Hand story"',
+            'id="next-title"',
+            "What happens next",
+            "What happened before your turn?",
+            'id="next-cards"',
+            'id="live"',
+            'aria-live="polite"',
+            'id="pager"',
             'id="chart-img"',
             'src="charts/open/UTG.png"',
             'alt="UTG open raise · 2.5bb range chart"',
             'width="1428" height="1089"',
+            'id="chart-error"',
+            'id="retry-btn"',
+            "Retry",
             'id="zoom-out"',
             'id="zoom-in"',
             'id="zoom-fit"',
+            'id="zoom-level"',
             'id="prev-btn"',
             'id="next-btn"',
             'id="all-spots"',
             'id="spot-search"',
             'type="search"',
             'placeholder="Search spots — try &quot;BTN 5&quot;"',
+            'id="close-dialog"',
+            'id="legend"',
+            '<a href="v1/">PlusEV v1</a>',
         ]:
             self.assertIn(s, self.html)
-        self.assertNotRegex(self.html, r'<script[^>]+src=')
-        self.assertEqual(
-            self.html.count('<button type="button" class="chip" data-family='), 7
-        )
+        self.assertIn("GTO Wizard charts · 6-max 100bb", self.html)
+        self.assertNotIn("GTO Wizard charts · 6-max 100bb · v2", self.html)
+        self.assertNotRegex(self.html, r"<script[^>]+src=")
 
     def test_client_contract(self):
-        js = (ROOT / "web2/src/scripts/app.js").read_text(encoding="utf-8")
         for s in [
             "history.replaceState",
             "popstate",
             "hashchange",
+            "'#story/'",
+            "'#start'",
+            "data-seat-choice",
+            "setAttribute('aria-current', 'step')",
+            "Everyone folded to you",
+            "Someone opened before you",
+            "Someone opened and someone called",
+            "Pending screenshot",
+            "→ your 4-bet range",
+            "→ your 6-bet jam",
+            "→ your 5-bet range",
+            "After your 5-bet",
+            "6-bet jam is all-in",
+            "After your squeeze",
+            "end of the chart set",
+            "not in this set",
+            "open/",
+            "3bet/",
+            "bb-defend/BB/",
+            "4bet/",
             "event.key === '['",
             "event.key === ']'",
             "ArrowLeft",
             "ArrowRight",
             "event.key === '/'",
+            "'Escape'",
             "pointerdown",
             "pointerup",
+            "state.zoom !== 'fit'",
             "setZoom('fit'",
             "state.retrying",
             "aria-pressed",
             "dialog.showModal",
         ]:
-            self.assertIn(s, js)
+            self.assertIn(s, self.js)
 
-    def test_seat_rows_visibility_not_filtered_by_option_count(self):
-        """Regression guard for B2 (S7): seat rows must stay visible.
-
-        The old client filtered the hero options by the current spot's rivals and
-        skipped the "You" row when that filtered list had <= 1 seat; rival rows
-        were skipped the same way, hiding seat controls on 4-bet/6-bet and
-        3-bet/5-bet/squeeze initial spots. Row visibility must be driven by the
-        family's ready data and every rival slot instead of filtered counts.
-        """
-        js = (ROOT / "web2/src/scripts/app.js").read_text(encoding="utf-8")
-
-        hero = re.search(
-            r"const\s+heroOptions\s*=\s*SEAT_ORDER\.filter\(([\s\S]*?)\)\s*;",
-            js,
-        )
-        self.assertIsNotNone(hero, "hero options must come from the ready family")
-        hero_expr = hero.group(1)
-        self.assertIn("familyReady.some", hero_expr)
-        self.assertIn("entry.hero === seat", hero_expr)
-        self.assertNotIn("rivals", hero_expr)
-        self.assertIn("makeSeatRow('You', 'hero', heroOptions)", js)
-
-        start = js.index("const rivalLabels")
-        end = js.index("els.seatControls.querySelectorAll", start)
-        rivals = js[start:end]
-        self.assertIn("rivalLabels.forEach", rivals)
-        self.assertIn("makeSeatRow(", rivals)
-        self.assertIn("String(index)", rivals)
-        self.assertNotRegex(
-            rivals,
-            r"\.length\s*(?:>\s*1|<\s*2|<=?\s*1)\b",
-        )
+    def test_end_notes_are_plain_copy(self):
+        notes = [
+            "After your 5-bet, the next chart is your response to a 6-bet jam. That chart is not in this set yet.",
+            "6-bet jam is all-in. This is the end of the chart set.",
+            "After your squeeze, the next chart faces the opener's 4-bet. That chart is not in this set yet.",
+        ]
+        for note in notes:
+            with self.subTest(note=note):
+                self.assertIn(note, self.js)
+        self.assertNotIn("fromCharCode", self.js)
+        self.assertNotIn("\u2014", self.js)
 
     def test_footer_v1_link_resolves_under_pages_prefix(self):
         m = re.search(
