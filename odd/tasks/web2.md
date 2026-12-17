@@ -266,7 +266,7 @@ README documents the v2 pipeline and layout; `.gitignore` adds `web2/dist/`,
 | T1 | S2 S10 | writer: `scripts/build_gto_web2_data.py`, `tests/test_gto_web2_data.py`, generated `web2/src/data/charts.json` + `web2/public/charts/` | done — 76 charts / 85 spots / 9 pending; 8 new tests; sha256 verified |
 | T2 | S3 S6 S7 S8 S9 | writer: `web2/` Astro app (page, css, client js, lockfile) | done — build OK, detector 0 findings, browser flows verified at 390/768/1440 |
 | T3 | S5 | writer: `.github/workflows/deploy.yml`, `README.md`, `.gitignore` | done — workflow builds v2 root + v1 at `v1/`; simulated assemble served both |
-| T4 | S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 | verify: tests + build + browser 390/768/1440 + unslop detector + independent verifier | in progress — round 1 found B1 (footer `../v1/`), round 2 found B2 (rows hidden by filtered option count), both fixed; round 3 confirmation pending |
+| T4 | S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 | verify: tests + build + browser 390/768/1440 + unslop detector + independent verifier | done — 3 verifier rounds: S1-S10 all PASS, 39 tests OK, detector 0 findings, live site confirmed |
 
 ## Log
 
@@ -330,3 +330,10 @@ exhaustive probe: 604 checks, 0 problems; parent browser check at 486 px confirm
 triple rows and opener BTN resetting caller to SB). Added static regression guard in
 `tests/test_web2_contract.py` (5 contract tests; full suite 39 tests OK; detector 0
 findings).
+
+L10. Publication: merged fast-forward into `main` and pushed (889fa78) → GitHub Pages run
+50171169693: build + deploy green (v1 build, web2 build, assemble, deploy). Live check:
+`https://luis-lanza.github.io/preflop-charts/` 200 with title "Preflop charts — GTO Wizard
+6-max 100bb", footer `href="v1/"`, `/charts/5bet/BTN/CO.png` 200 (239536 bytes);
+`/v1/` 200 with the PlusEV v1 page (252180 bytes). Feature closed: S1-S10 verified,
+no open defects; 9 pending 5BET/6BET charts remain in `gtoW-ranges/` for a later batch.
