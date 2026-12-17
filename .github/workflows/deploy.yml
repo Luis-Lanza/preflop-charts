@@ -26,21 +26,34 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
-      - name: Install
+          cache-dependency-path: |
+            web/pnpm-lock.yaml
+            web2/pnpm-lock.yaml
+      - name: Install v1
         working-directory: web
         run: pnpm install --frozen-lockfile
-      - name: Fetch chart data
+      - name: Fetch v1 chart data
         run: |
           python3 scripts/scrape.py
           python3 scripts/build_web_data.py
-      - name: Build site
+      - name: Build v1 site
         working-directory: web
         run: pnpm build
+      - name: Install web2
+        working-directory: web2
+        run: pnpm install --frozen-lockfile
+      - name: Build web2 site
+        working-directory: web2
+        run: pnpm build
+      - name: Assemble site
+        run: |
+          mkdir -p _site/v1
+          cp -a web2/dist/. _site/
+          cp -a web/dist/. _site/v1/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: web/dist
+          path: _site
 
   deploy:
     needs: build
